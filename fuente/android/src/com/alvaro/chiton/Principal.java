@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -76,8 +77,12 @@ public class Principal extends Activity {
         servidor = s;
     }
 
-    /** Atrás no cierra la partida: deja la app en segundo plano. */
-    @Override public void onBackPressed() { moveTaskToBack(true); }
+    /** Atrás vuelve una pantalla dentro del juego. Solo desde el inicio sale de la app. */
+    @Override public void onBackPressed() {
+        web.evaluateJavascript("!!(window.atras&&atras())", new ValueCallback<String>() {
+            @Override public void onReceiveValue(String haVuelto) { if (!"true".equals(haVuelto)) moveTaskToBack(true); }
+        });
+    }
 
     @Override protected void onDestroy() {
         if (web != null) web.destroy();
