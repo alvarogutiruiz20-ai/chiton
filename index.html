@@ -33,6 +33,7 @@ input::placeholder{color:#a3978a}
 .card{position:relative;background:var(--n);border:1px solid var(--o);padding:24px 22px}
 .card::before{content:"";position:absolute;inset:5px;border:1px solid var(--o);opacity:.45;pointer-events:none}
 .card>*{position:relative}
+.card.solo{padding:10px 22px}.solo .sw{border:0}
 .end{margin-top:auto;display:grid;gap:10px}
 .tit{font-size:clamp(36px,10.5vw,52px);font-weight:500}
 .c{text-align:center}
@@ -3619,9 +3620,20 @@ const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const mezcla=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- Conexión: mensajes cifrados por dos servidores públicos a la vez ---------- */
-const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const LOCAL=!window.ChitonApp&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SERV=LOCAL?["ws://127.0.0.1:9101","ws://127.0.0.1:9102"]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+/* En la app de Android, el móvil que crea la partida puede hacer de servidor por wifi, sin internet.
+   Los demás abren la página que sirve ese móvil, en /w. */
+const APP=window.ChitonApp,WEB="https://alvarogutiruiz20-ai.github.io/chiton/",porWifi=()=>APP?!!P?.wifi:location.pathname==="/w";
+function redWifi(sec,host,alLlegar){
+ let w,vivo=true,t=0;
+ const abre=()=>{w=new WebSocket(`ws://${location.host}/ws/${sec}/${host?"h":"c"}`);w.onopen=()=>host?emite():habla();
+  w.onmessage=e=>{try{alLlegar(JSON.parse(e.data))}catch{}};w.onclose=()=>{if(vivo)t=setTimeout(abre,1200)}};
+ abre();
+ return{on:()=>w.readyState===1,fin(){vivo=false;clearTimeout(t);w.close();APP?.wifi(false)},di(o){if(w.readyState===1)w.send(JSON.stringify(o))}}}
 async function red(sec,host,alLlegar){
+ if(APP)APP.wifi(porWifi());
+ if(porWifi())return redWifi(sec,host,alLlegar);
  const te=new TextEncoder,h=async s=>new Uint8Array(await crypto.subtle.digest("SHA-256",te.encode(s+sec)));
  const sala="chiton/"+hex(await h("sala:")).slice(0,32),key=await crypto.subtle.importKey("raw",await h("clave:"),"AES-GCM",false,["encrypt","decrypt"]);
  const oye=sala+(host?"/c":"/h"),dice=sala+(host?"/h":"/c");
@@ -3756,7 +3768,8 @@ setInterval(()=>{if(!sec)return;habla();if(host&&P){let c=false;for(const p of P
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(host&&H)for(const p of P.pl)(H.vis??={})[p.id]=Date.now();despierta();habla()}});
 
 /* ---------- Pantallas ---------- */
-const enlace=()=>location.origin+location.pathname+"#"+sec;
+const enlace=()=>(!APP?location.origin+location.pathname:P.wifi?`http://${APP.ip()}/w`:WEB)+"#"+sec;
+let ipV="";setInterval(()=>{if(APP&&host&&P?.wifi&&P.f==="sala"&&v==="sala"&&ipV!==APP.ip())pinta()},1500);
 const qr=()=>{const q=qrcode(0,"M");q.addData(enlace());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
 const seg3=(k,l,f=x=>x)=>`<div class="seg">${l.map(x=>`<button data-a="op:${k}:${x}" aria-pressed="${O[k]===x}">${f(x)}</button>`).join("")}</div>`;
 const tu=p=>p.id===yo?" <small>(tú)</small>":"";
@@ -3781,7 +3794,7 @@ const nombreIn=()=>`<input type="text" id="nombre" maxlength="16" autocomplete="
 const V={
 inicio(){const g=lee("ch_h"),s=g&&g.P.f!=="fin"&&Date.now()-g.k<216e5;return["cover",telon(),`<h1>¡Chitón!</h1><p>Un juego de mímica en blanco, negro y silencio</p>${retrato(6,1,"foco")}<div class="end">${s?`<button class="go" data-a="sigue">Seguir la partida</button><button style="background:var(--n)" data-a="ve:crear">Partida nueva</button>`:`<button class="go" data-a="ve:crear">Crear partida</button>`}<button class="txt" data-a="ve:reglas">Cómo se juega</button></div>`]},
 reglas(){return["",`<h2 class="tit">Cómo se juega</h2><div class="card"><ol class="steps"><li>Una persona crea la partida y los demás escanean el QR con su móvil.</li><li>A quien le toca le sale una mímica que solo ve en su pantalla. Puede cambiarla dos veces.</li><li>Actúa sin hablar y el resto la dice en voz alta. Cuando la adivinan, quien actúa elige en su móvil quién se lleva los <b>3 puntos</b>.</li><li>Mientras, los demás ponen nota con la barrita. La media le da <b>hasta 2 puntos</b> a quien actúa.</li><li>Si se acaba el tiempo, no se vota y nadie puntúa.</li></ol></div><h3>Extras</h3><p>Cada uno se enciende o se apaga al crear la partida.</p><div class="card"><ul class="steps"><li><b>Premio a la rapidez:</b> 1 punto más si la adivinan en el primer 30 % del tiempo.</li><li><b>Doble o nada:</b> una vez por partida, antes de que empiece o en los 5 primeros segundos, te juegas que la aciertas tú. Si sale bien, puntos dobles. Si no, pierdes 2.</li><li><b>Mímicas ocultas:</b> cada uno escribe hasta cinco. Nunca te toca una tuya, y si la dices tú, pierdes 5 puntos.</li><li><b>Sabotaje:</b> una vez por partida, le pones un reto a quien actúa, hasta la mitad de su tiempo. Tú decides si lo ha cumplido: si sí, suma 1 punto más; si no, se queda sin los suyos.</li><li><b>Retos por ronda:</b> desde la segunda, todos actúan con la misma pega.</li><li><b>Mímica a dúo:</b> salen dos a la vez y los dos se llevan la nota.</li><li><b>Tomates y aplausos:</b> no dan puntos, pero duelen.</li></ul></div><div class="end"><button class="go" data-a="ve:${P?"sala":"inicio"}">Entendido</button></div>`]},
-crear(){return["",`<h2 class="tit">${P?"Ajustes":"Partida nueva"}</h2>${P?"":nombreIn()}
+crear(){return["",`<h2 class="tit">${P?"Ajustes":"Partida nueva"}</h2>${P?"":nombreIn()}${APP&&!P?`<div class="card solo">${sw(["wifi","Jugar sin internet","Este móvil conecta a los demás por wifi. Tenéis que estar todos en la misma, o en la zona wifi de este móvil."])}</div>`:""}
 <div class="g"><div><b>Tiempo para adivinar</b>${seg3("s",[30,60,90,120],x=>x+" s")}</div><div><b>Rondas</b> (en cada una actuáis todos)${seg3("R",[1,2,3,5])}</div></div>
 <div class="card g"><h3>Extras</h3><div class="seg" style="margin:0"><button data-a="pre:0">Mímica clásica</button><button data-a="pre:1">Todo encendido</button></div><p style="color:var(--s);font-size:16px">La clásica apaga todos los extras y los temas modernos. Luego puedes cambiar lo que quieras.</p><div>${EXTRAS.map(sw).join("")}</div></div>
 <div class="card g"><h3>Qué puede salir</h3><div><b>De toda la vida</b>${cats(CLASICAS)}</div><div><b>Para gente de veintipocos</b>${cats(NUESTRAS)}</div>
@@ -3791,8 +3804,11 @@ entrar(){return["cover",telon(),`<h1>¡Chitón!</h1><p>Te esperan para empezar</
 sala(){if(echado)return["",`<h2 class="tit">Te han sacado de la partida</h2>`];
  if(!P)return["",`<div class="card rot">${retrato(5)}<div class="w l">Entrando…</div><p>Si tarda, comprueba que el móvil que lleva la partida está desbloqueado y con el juego abierto.</p></div>`];
  return S[P.f]()}};
+const invita=()=>{if(!P.wifi)return`<h2 class="tit c">Que escaneen esto</h2><div class="qr">${qr()}</div><button data-a="comparte">Mandar el enlace</button>`;
+ ipV=APP.ip();if(!ipV)return`<h2 class="tit">Falta la wifi</h2><div class="card"><p>Enciende la zona wifi de este móvil, o conéctalo a una wifi. El QR sale solo en cuanto la encuentre.</p></div><button data-a="ajuswifi">Abrir los ajustes de wifi</button>`;
+ return`<h2 class="tit c">Que escaneen esto</h2><div class="qr">${qr()}</div><p class="c"><b>Primero, todos a la misma wifi que este móvil</b>, o a su zona wifi. Si a alguien no le abre, que apague los datos móviles.</p>`};
 const S={
-sala(){return["",host?`<h2 class="tit c">Que escaneen esto</h2><div class="qr">${qr()}</div><button data-a="comparte">Mandar el enlace</button>`:`<h2 class="tit">Estás en el reparto</h2><p>Empezáis cuando ${esc(P.pl[0]?.n)} le dé.${P.oc?" Mientras, escribe alguna mímica.":""}</p>${P.oc?oculta():mimo(RETOS[0].f)}`,
+sala(){return["",host?invita():`<h2 class="tit">Estás en el reparto</h2><p>Empezáis cuando ${esc(P.pl[0]?.n)} le dé.${P.oc?" Mientras, escribe alguna mímica.":""}</p>${P.oc?oculta():mimo(RETOS[0].f)}`,
 `<div><h3>${P.pl.length} ${P.pl.length===1?"persona":"personas"}</h3><ul class="pl">${P.pl.map(p=>`<li class="${p.on?"":"off"}"><span>${esc(p.n)}${tu(p)}${p.on?"":" <small>sin conexión</small>"}</span>${host&&p.id!==yo?`<button data-a="fuera:${p.id}">Sacar</button>`:""}</li>`).join("")}</ul></div>`,
 host&&O.ocultas?oculta():"",
 `<div class="end">${host?`<button class="go" data-a="empieza" ${P.pl.filter(p=>p.on).length<2?"disabled":""}>${P.pl.length<2?"Falta gente":"Empezar"}</button><button data-a="ve:crear">Ajustes</button>`:""}${mudo()}</div>`]},
@@ -3847,10 +3863,11 @@ ex(k){O[k]=!O[k];guarda("ch_o",O);if(host)emite();pinta()},
 pre(x){const t=x==="1";for(const[k]of EXTRAS)O[k]=t;O.cats=t?Object.keys(CARTAS).filter(k=>!CARTAS[k].off||O.cats.includes(k)):[...CLASICAS];guarda("ch_o",O);if(host)emite();pinta()},
 cat(k){O.cats=O.cats.includes(k)?O.cats.filter(x=>x!==k):[...O.cats,k];if(!O.cats.length)O.cats=[k];guarda("ch_o",O);pinta()},
 quita(i){O.mias.splice(i,1);guarda("ch_o",O);pinta()},
-crea(){if(!nombre())return;sec=azar(8);host=true;H={sec:{},sal:[],ult:{},vis:{},hechos:[],hist:[],pub:[],fuera:[]};P={f:"sala",pl:[],t:0,fuera:[],v:{}};conecta()},
+crea(){if(!nombre())return;sec=azar(8);host=true;H={sec:{},sal:[],ult:{},vis:{},hechos:[],hist:[],pub:[],fuera:[]};P={f:"sala",pl:[],t:0,fuera:[],v:{},wifi:!!(APP&&O.wifi)};conecta()},
 sigue(){const g=lee("ch_h");sec=g.sec;P=g.P;H=g.H;host=true;for(const p of P.pl)(H.vis??={})[p.id]=Date.now();M={id:yo,n:M.n||pj(yo).n,t:P.t};if(P.f==="actua")fin=H.fin=Date.now()+P.left;conecta()},
 entra(){if(nombre())conecta()},
-async comparte(){try{await(navigator.share?navigator.share({title:"¡Chitón!",text:"Entra a la partida de mímica",url:enlace()}):navigator.clipboard.writeText(enlace()).then(()=>{const b=$("[data-a=comparte]");b.textContent="Enlace copiado"}))}catch{}},
+ajuswifi(){APP.ajustes()},
+async comparte(){if(APP)return APP.comparte("Entra a la partida de mímica: "+enlace());try{await(navigator.share?navigator.share({title:"¡Chitón!",text:"Entra a la partida de mímica",url:enlace()}):navigator.clipboard.writeText(enlace()).then(()=>{const b=$("[data-a=comparte]");b.textContent="Enlace copiado"}))}catch{}},
 fuera(i){P.pl=P.pl.filter(p=>p.id!==i);P.fuera.push(i);if(H.sec)delete H.sec[i];H.fuera=P.fuera;cambio()},
 empieza(){const f=P.fuera;H.vis??={};const vi=H.vis;empieza();H.fuera=f;H.vis=vi},
 mudo(){Son.mudo=!Son.mudo;guarda("ch_mudo",Son.mudo);pinta()},
