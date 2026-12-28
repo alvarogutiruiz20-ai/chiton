@@ -8,4 +8,4 @@ Juego de mímica con aire de cine mudo. Cada persona juega con su móvil: una cr
 - `firma/`: la llave de la app. Sin ella no se pueden sacar versiones que se instalen encima. No la subas a internet.
 
 Los móviles se conectan con mensajes cifrados a través de dos servidores MQTT públicos y gratuitos (EMQX y HiveMQ).
-Librerías: MQTT.js y qrcode-generator (licencia MIT). Letras: Limelight, Bodoni Moda y Jost (licencia OFL). Piano: «The Entertainer», de Scott Joplin (1902).
+Librerías: MQTT.js y qrcode-generator (licencia MIT). Letras: Limelight, Bodoni Moda y Jost (licencia OFL). Toda la música es de dominio público (Joplin, Offenbach, Grieg, Strauss y Satie) y la toca el propio móvil.

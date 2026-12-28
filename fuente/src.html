@@ -120,10 +120,89 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 .cover #vuelta,.finc #vuelta{position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));margin:0;padding:0 14px 0 10px;background:var(--n)}
 #dlg{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#0d0b0ad9}#dlg[hidden]{display:none}
 #dlg .card{width:min(100%,420px);display:grid;gap:14px}
+#mudo{position:absolute;right:14px;top:max(10px,env(safe-area-inset-top));width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;z-index:3}
+.cover #mudo,.finc #mudo{background:var(--n)}
+/* ---------- Animaciones de cine ---------- */
+#fx2{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:7;perspective:600px}
+.pap{position:absolute;top:0}
+#fx .mo{animation:mo 1.3s forwards cubic-bezier(.3,0,.6,1)}
+@keyframes mo{0%{transform:translateY(-70vh) rotateY(0)}45%{transform:translateY(0) rotateY(900deg)}60%{transform:translateY(-40px) rotateY(1260deg)}75%{transform:translateY(0) rotateY(1440deg);opacity:1}100%{transform:none;opacity:0}}
+.destello{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff,#f4ecdc 45%,#c8a76600);animation:destello .65s forwards ease-out}
+@keyframes destello{0%{opacity:1}100%{opacity:0}}
+.clap{position:absolute;left:-6%;right:-6%;top:34%;height:150px;animation:clapf .78s forwards}
+.clap u{display:block;height:62px;border:2px solid var(--i);background:repeating-linear-gradient(115deg,var(--i) 0 46px,var(--n) 46px 92px)}
+.clap u:first-child{transform-origin:0 100%;animation:clapa .3s both cubic-bezier(.6,0,1,.6)}
+.clap u:last-child{background:repeating-linear-gradient(65deg,var(--i) 0 46px,var(--n) 46px 92px)}
+@keyframes clapa{0%{transform:rotate(-24deg)}100%{transform:none}}
+@keyframes clapf{0%,60%{transform:none;opacity:1}40%{transform:translateY(7px)}100%{transform:translateY(60vh) rotate(5deg);opacity:0}}
+/* La película: grano, rayas y parpadeo. Solo se mueven capas ya pintadas, para no gastar batería */
+#peli{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6;display:none}
+.cine #peli{display:block;animation:luz 5s steps(1) infinite}
+#peli::before{content:"";position:absolute;inset:-130px;background:var(--grano);opacity:.1;animation:grano .9s steps(1) infinite}
+#peli::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 70px 0 #0007;transition:box-shadow .5s}
+.prisa #peli::after{box-shadow:inset 0 0 80px 12px #a3182ab0;animation:late 1s infinite}
+#peli i{position:absolute;top:0;bottom:0;width:1px;background:#f4ecdc55;animation:raya 7s steps(1) infinite}
+#peli i+i{animation-duration:11s;animation-delay:-4s;width:2px;background:#0d0b0a66}
+@keyframes grano{0%{transform:none}14%{transform:translate(-60px,40px)}28%{transform:translate(50px,-90px)}42%{transform:translate(-100px,-30px)}57%{transform:translate(90px,80px)}71%{transform:translate(-30px,110px)}85%{transform:translate(110px,-50px)}}
+@keyframes raya{0%{left:22%;opacity:1}3%{left:22.6%}5%{left:21.8%;opacity:0}46%{left:71%;opacity:1}48%{left:70.5%}51%{opacity:0}80%{left:44%;opacity:.8}82%{opacity:0}}
+@keyframes luz{0%,100%{opacity:1}31%{opacity:.75}33%{opacity:1}62%{opacity:.6}63%{opacity:1}65%{opacity:.8}67%{opacity:1}}
+@keyframes late{0%,100%{opacity:.55}20%{opacity:1}}
+.qr{position:relative;z-index:7}
+/* Entradas: solo la primera vez que sale cada pantalla */
+.cine .nuevo.f-lista,.cine .nuevo.f-nota,.cine .nuevo.f-sala,.cine .nuevo.f-cerrada{animation:iris .75s both cubic-bezier(.5,0,.4,1)}
+@keyframes iris{0%{clip-path:circle(0 at 50% 42vh)}35%{clip-path:circle(16vmin at 50% 42vh)}50%{clip-path:circle(15vmin at 50% 42vh)}100%{clip-path:circle(140vmax at 50% 42vh)}}
+.cine .f-crear>*,.cine .f-reglas>*{animation:sube .45s both}
+.cine .f-crear>:nth-child(n+4),.cine .f-reglas>:nth-child(n+4){animation-delay:.08s}.cine .f-crear>:nth-child(n+5),.cine .f-reglas>:nth-child(n+5){animation-delay:.16s}.cine .f-crear>:nth-child(n+6),.cine .f-reglas>:nth-child(n+6){animation-delay:.24s}
+@keyframes sube{0%{opacity:0;transform:translateY(22px)}}
+.cine .nuevo:not(.f-actua) .w{animation:rotulo .8s .3s both steps(14)}
+@keyframes rotulo{0%{clip-path:inset(-10% 100% -20% 0)}100%{clip-path:inset(-10% -5% -20% 0)}}
+.cine .nuevo .reto{animation:sello .4s .55s both cubic-bezier(.3,1.5,.5,1)}
+@keyframes sello{0%{opacity:0;transform:scale(1.5) rotate(-4deg)}}
+.cine .nuevo .votes div{animation:carta .45s both;backface-visibility:hidden}.cine .nuevo .votes div:nth-child(2){animation-delay:.14s}.cine .nuevo .votes div:nth-child(3){animation-delay:.28s}.cine .nuevo .votes div:nth-child(4){animation-delay:.42s}.cine .nuevo .votes div:nth-child(n+5){animation-delay:.56s}
+@keyframes carta{0%{opacity:0;transform:perspective(400px) rotateY(95deg)}}
+.cine .nuevo .pick button{animation:sube .3s both}
+.cine .f-actua .lead{animation:gira .5s both}@keyframes gira{0%{transform:scale(1.5);opacity:0}}
+.cine.prisa .lead b{animation:pum 1s infinite}@keyframes pum{0%{transform:scale(1.22)}30%{transform:none}}
+/* Telón */
+.cur{transform-origin:0 0}
+.cine .nuevo .cur{animation:abre 1.5s both cubic-bezier(.6,0,.2,1),mece 7s 1.5s infinite ease-in-out}.cine .nuevo .cur.d{animation:abred 1.5s both cubic-bezier(.6,0,.2,1),meced 8s 1.5s infinite ease-in-out}
+.cur.d{transform-origin:50% 0}
+@keyframes abre{0%{transform:scaleX(7)}100%{transform:none}}@keyframes abred{0%{transform:translateX(-300%) scaleX(-7)}100%{transform:scaleX(-1)}}
+@keyframes mece{0%,100%{transform:none}50%{transform:scaleX(1.05) skewX(-.35deg)}}@keyframes meced{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1.05) skewX(-.35deg)}}
+.cine .cover h1{animation:neon 6s 1s infinite}
+@keyframes neon{0%,100%{text-shadow:0 0 26px #c8a76680}46%{text-shadow:0 0 26px #c8a76680;opacity:1}47%{text-shadow:none;opacity:.7}49%{text-shadow:0 0 30px #c8a766a0;opacity:1}50%{opacity:.75}52%{opacity:1;text-shadow:0 0 26px #c8a76680}}
+/* El crítico está vivo: mira, parpadea y chista */
+.parp{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
+.cine .parp{animation:parp 4.6s infinite}@keyframes parp{0%,93%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
+.cine .pup{animation:mira 9s infinite}@keyframes mira{0%,30%,100%{transform:none}34%,48%{transform:translateX(-4.5px)}53%,70%{transform:translateX(4.5px)}75%{transform:none}}
+.brillo{opacity:0}.cine .brillo{animation:brillo 6s infinite}@keyframes brillo{0%,60%,72%,100%{opacity:0}66%{opacity:.85}}
+.cine .mano{animation:chis 5s infinite}@keyframes chis{0%,58%,76%,100%{transform:none}62%{transform:translateY(9px)}66%{transform:translateY(-2px)}70%{transform:translateY(7px)}}
+/* La silueta actúa, y cada reto a su manera */
+.cp,.bz{transform-box:view-box}.cp{transform-origin:100px 248px}
+.cine .fig .bz{animation:brazo 1.7s infinite alternate ease-in-out}.cine .fig .bz+.bz{animation-name:brazo2;animation-duration:1.3s}
+.cine .fig .cp{animation:cuerpo 2.6s infinite alternate ease-in-out}
+@keyframes brazo{0%{transform:rotate(-9deg)}100%{transform:rotate(16deg)}}@keyframes brazo2{0%{transform:rotate(12deg)}100%{transform:rotate(-14deg)}}@keyframes cuerpo{0%{transform:rotate(-2deg)}100%{transform:rotate(2.5deg)}}
+.cine .rt2 .bz,.cine .rt2 .cp{animation-duration:6s!important}
+.cine .rt6 .bz,.cine .rt6 .cp{animation-timing-function:steps(3)!important}
+.cine .rt7 .cp{animation-name:drama}@keyframes drama{0%{transform:rotate(-9deg)}100%{transform:rotate(7deg)}}
+.cine .rt9 .cp{animation:baila .55s infinite alternate ease-in-out}@keyframes baila{0%{transform:translateX(-9px) rotate(-6deg)}50%{transform:translateY(-7px)}100%{transform:translateX(9px) rotate(6deg)}}
+.cine .rt3 .cp{animation:none}
+/* El gancho */
+.fig{overflow:visible}.tirado{width:min(44%,170px,20vh)}.tirado .cayado{opacity:0}.tirado .cp{opacity:0}
+.cine .tirado .cp{animation:none;opacity:0}
+.cine .nuevo .tirado .cp{animation:fuera 1.7s 1.1s both}.cine .nuevo .tirado .cayado{animation:cayado 1.7s 1.1s both}.cine .nuevo .tirado .bombin{animation:bombin .7s 2s both}
+@keyframes cayado{0%{transform:translateX(330px);opacity:1}38%,46%{transform:none}100%{transform:translateX(400px);opacity:1}}
+@keyframes fuera{0%,44%{transform:none;opacity:1}50%{transform:rotate(9deg);opacity:1}100%{transform:translateX(400px) rotate(16deg);opacity:1}}
+@keyframes bombin{0%{transform:translateY(-184px) rotate(0);opacity:0}8%{opacity:1}60%{transform:none}78%{transform:translateY(-15px)}100%{transform:none}}
+/* Palmarés */
+.cine .f-fin .lau{animation:sube .6s both 1.5s}.cine .f-fin .lau:nth-child(2){animation-delay:1.760s}.cine .f-fin .lau:nth-child(3){animation-delay:2.020s}.cine .f-fin .lau:nth-child(4){animation-delay:2.280s}.cine .f-fin .lau:nth-child(n+5){animation-delay:2.540s}
+.cine .f-fin .face{animation:gira .8s .5s both}
+.cine .llega .pl li:last-child{animation:sube .5s both}
+.cine button:active{transform:scale(.97)}
 .steps{margin:0;padding-left:1.2em;display:grid;gap:10px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){.claq u{animation:none}#fx .to,#fx .ro{animation-duration:1s}}
-</style></head><body><div id="net" role="status"></div><div id="fx" aria-hidden="true"></div><main id="app"></main><div id="dlg" hidden></div>
+@media(prefers-reduced-motion:reduce){#fx .mo{animation-duration:.6s}.claq u{animation:none}#fx .to,#fx .ro{animation-duration:1s}}
+</style></head><body><div id="net" role="status"></div><div id="fx" aria-hidden="true"></div><div id="peli" aria-hidden="true"><i></i><i></i></div><div id="fx2" aria-hidden="true"></div><main id="app"></main><div id="dlg" hidden></div>
 <script>%%MQTT%%</script>
 <script>%%QR%%</script>
 <script>%%CARTAS%%</script>

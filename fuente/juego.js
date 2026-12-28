@@ -46,7 +46,8 @@ const EXTRAS=[
 ["tomates","Tomates y aplausos","El público los tira desde su móvil mientras alguien actúa."],
 ["final","Última ronda doble","Todos los puntos de la última ronda valen el doble."],
 ["sonido","Efectos de sonido","Claqueta, aplausos, tomatazos y fanfarrias en todos los móviles."],
-["piano","Piano de cine mudo","Suena en tu móvil mientras actúan, y se acelera al final."]];
+["piano","Música","Un vals en la sala, piano mientras actúan y una persecución en los últimos 10 segundos. Suena en el móvil que lleva la partida."],
+["cine","Animaciones de cine","Telón, película antigua, papelillos y un gancho que saca de escena a quien se queda sin tiempo. En todos los móviles."]];
 const CLASICAS=["pelis","disney","sur","animales","oficios","acciones","objetos","personajes"],NUESTRAS=Object.keys(CARTAS).filter(k=>!CLASICAS.includes(k));
 let O=Object.assign({s:60,R:2,...Object.fromEntries(EXTRAS.map(([k])=>[k,k!=="final"])),cats:Object.keys(CARTAS).filter(k=>!CARTAS[k].off),mias:[]},lee("ch_o",{}));
 O.cats=O.cats.filter(k=>CARTAS[k]);if(!O.cats.length)O.cats=[...CLASICAS];
@@ -54,7 +55,8 @@ Son.mudo=lee("ch_mudo",false);
 const pj=id=>P.pl.find(p=>p.id===id)||{n:"Alguien",id:""},N1=id=>esc(pj(id).n);
 const actua=id=>id===P.a||id===P.a2,nom=()=>pj(P.a).n+(P.a2?" y "+pj(P.a2).n:""),votan=()=>P.pl.filter(p=>p.on&&!actua(p.id));
 const limpia=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,16),elReto=()=>P.sab?P.sab.n:P.reto;
-const son=(...a)=>{if(!P?.x||P.x.sonido)Son.toca(...a)};
+const son=(...a)=>{if(!document.hidden&&(!P?.x||P.x.sonido))Son.toca(...a)};
+const cine=()=>(P?.x&&P.f!=="sala"?P.x.cine!==false:O.cine)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Móvil que lleva la partida ---------- */
 let eK=0,eT=0;
@@ -132,25 +134,37 @@ let wl;async function despierta(){try{if(P&&!document.hidden&&(!wl||wl.released)
 let ya=null;
 function lanza(d,c){const f=$("#fx"),z=Math.random(),x=P&&P.f==="actua"&&actua(yo)?z<.5?z*30:85+(z-.5)*30:12+z*76; // a quien actúa no le tapan la mímica
  while(f.childElementCount>24)f.firstChild.remove();f.insertAdjacentHTML("beforeend",dib(d,`class="${c}" style="left:${x}%;top:${14+Math.random()*56}%;--g:${Math.random()*70-35|0}deg"`));const e=f.lastElementChild;setTimeout(()=>e.remove(),2200)}
-const tira=o=>{lanza(o?PLAF:ROSA,o?"to":"ro");son(o?"tomate":"aplauso")};
-function efectos(){const a=ya,re=P?.re||{};if(!P){ya=null;return}ya={f:P.f,t:P.t,n:P.pl.length,sab:P.sab?.de,b:P.bets?.length||0,re:JSON.parse(JSON.stringify(re))};if(!a)return;
+const tira=o=>{lanza(o?PLAF:ROSA,o?"to":"ro");son(o?"tomate":"aplauso");if(o&&cine()&&P&&actua(yo))setTimeout(()=>$("#app").animate([{translate:"0"},{translate:"-7px 3px"},{translate:"6px -2px"},{translate:"-3px 1px"},{translate:"0"}],260),130)};
+const pon=(h,ms)=>{if(!cine())return;const f=$("#fx2");f.insertAdjacentHTML("beforeend",h);const e=f.lastElementChild;setTimeout(()=>e.remove(),ms)};
+// Papelillos de colores que caen girando
+function papelillos(n){if(!cine())return;const f=$("#fx2");for(let i=0;i<n&&f.childElementCount<110;i++){const e=document.createElement("i"),x=Math.random()*100,d=1900+Math.random()*1900,g=Math.random()*720-360;e.className="pap";e.style.cssText=`left:${x}%;background:${["#a3182a","#c8a766","#f4ecdc","#d0344a","#8d8271"][i%5]};width:${6+Math.random()*7}px;height:${10+Math.random()*12}px`;f.append(e);
+ e.animate([{transform:`translateY(-6vh) rotate(0) rotateX(0)`,opacity:1},{opacity:1,offset:.8},{transform:`translate(${Math.random()*24-12}vw,104vh) rotate(${g}deg) rotateX(${g*3}deg)`,opacity:.2}],{duration:d,delay:Math.random()*600,fill:"both",easing:"cubic-bezier(.3,.2,.7,1)"}).onfinish=()=>e.remove()}}
+const claquetazo=()=>pon(`<div class="clap"><u></u><u></u></div>`,800),destello=()=>pon(`<div class="destello"></div>`,700);
+function efectos(){const a=ya,re=P?.re||{};if(!P){ya=null;return}ya={f:P.f,t:P.t,n:P.pl.length,pts:P.f==="nota"?a?.pts||{}:Object.fromEntries(P.pl.map(p=>[p.id,p.pts||0])),sab:P.sab?.de,b:P.bets?.length||0,re:JSON.parse(JSON.stringify(re))};if(!a)return;
  if(a.t===P.t)for(const i in re)if(i!==yo)for(const k of[0,1]){const d=Math.min(6,re[i][k]-(a.re[i]?.[k]||0));for(let j=0;j<d;j++)setTimeout(()=>tira(!k),j*90)}
  if(a.f!==P.f||a.t!==P.t)$("#fx").textContent="";
- if(a.f!==P.f){if(P.f==="lista")son("toma");if(P.f==="actua")son("claqueta");if(P.f==="da")son("acierto");if(P.f==="fin")son("estreno");
-  if(P.f==="nota"){son(P.tarde?"tiempo":!P.g||P.tr?"trampa":"resultado");if(P.tarde&&actua(yo))navigator.vibrate?.(400)}}
- else if(a.t!==P.t&&P.f==="lista")son("toma");
+ if(a.f!==P.f){if(P.f==="lista")entraToma();if(P.f==="actua"){son("claqueta");claquetazo()}if(P.f==="da"){son("flash");son("acierto");destello();papelillos(26)}
+  if(P.f==="fin"){son("estreno");papelillos(70);P.pr?.forEach((_,i)=>setTimeout(()=>son("laurel",i),1500+i*260))}if(P.f==="cerrada")son("adios");
+  if(P.f==="nota"){son(P.tarde?"tiempo":!P.g||P.tr?"trampa":"resultado");if(P.tarde)setTimeout(()=>son("gancho"),1150);else if(P.g){setTimeout(()=>son("cuenta"),500);if(P.g===yo&&!P.tr||actua(yo)&&P.m>=8){papelillos(40);setTimeout(()=>son("publico",6),900)}}if(P.tarde&&actua(yo))navigator.vibrate?.(400)}}
+ else if(a.t!==P.t&&P.f==="lista")entraToma();
  if(P.f==="sala"&&host&&P.pl.length>a.n)son("entra");
  if(P.sab&&!a.sab){son("sabotaje");if(actua(yo))navigator.vibrate?.([200,80,200])}
- if(P.bets?.length>a.b&&a.t===P.t)son("apuesta")}
+ if(P.bets?.length>a.b&&a.t===P.t){son("apuesta");son("moneda");if(cine())lanza(DUCADO,"mo")}}
+function entraToma(){son("proyector");setTimeout(()=>son("toma"),250);if(actua(yo))son("maquina",Math.min(16,P.w.length))}
+/* Qué suena en cada momento. En la partida, solo en el móvil que la lleva: varios a la vez sonarían descuadrados. */
+function toque(){const juega=v==="sala"&&P,f=juega?P.f:"";
+ if(document.hidden||juega&&!host||v==="entrar"||v==="sala"&&!P||!(juega&&f!=="sala"?P.x.piano:O.piano))return Son.musica();
+ if(f==="actua"){const q=(fin-Date.now())/1000;return q>10?Son.musica(P.t%2?"rag":"cancan",1,.8):Son.musica("montana",1+(10-Math.max(0,q))*.07,.05)}
+ if(f==="da")return Son.musica("satie",1,1.6);if(f==="nota")return Son.musica("rag",.8,P.tarde?4.5:3.2);if(f==="fin")return Son.musica("danubio",1.12,3.8);if(f==="lista")return Son.musica();
+ Son.musica("danubio",1,.5)}
 let seg=-1;setInterval(()=>{
  if(P&&P.f==="actua"&&v==="sala"){const ms=Math.max(0,fin-Date.now()),q=Math.ceil(ms/1000),e=$(".lead");
   if(e){e.style.setProperty("--a",360-(ms%1000)*.36+"deg");if(q!==seg){e.lastElementChild.textContent=q;e.classList.toggle("hot",q<=10)}
    const y=$("#apu");if(y)y.hidden=ms<(P.s-5)*1000&&!P.bets.includes(yo);const w=$("#sab");if(w&&ms<P.s*500){abreSab=false;w.hidden=true}
    const z=$("#rap"),l=Math.ceil(q-P.s*.7),t=l>0?`Premio a la rapidez: ${P.x2} ${P.x2>1?"puntos":"punto"} más durante ${l} s`:"";if(z&&z.textContent!==t)z.textContent=t}
-  if(q!==seg){seg=q;if(q&&q<=10)son("tic")}
-  if(host&&P.x.piano)Son.pianola(q>10?1:1.45);
+  if(q!==seg){seg=q;document.body.classList.toggle("prisa",q<=10&&q>0);if(q&&q<=10){son("tic");if(q<=5)son("latido")}}
   if(host&&Date.now()>=H.fin)nadie(true)}
- else Son.pianola(0);
+ toque();
  const espera=!host&&P&&!echado&&Date.now()-visto>9000,t=!sec||v!=="sala"?"":net&&!net.on()?"Sin conexión. Buscando señal…":espera?"Se ha perdido el móvil que lleva la partida. Que lo desbloquee y abra el juego. Si ya no jugáis, puedes salir.":host&&P&&P.f!=="sala"&&P.f!=="fin"&&P.pl.filter(p=>p.on).length<2?"No queda nadie más conectado.":"";
  if($("#net").textContent!==t)$("#net").textContent=t},60);
 setInterval(()=>{if(!sec)return;habla();if(host&&P){let c=false;for(const p of P.pl){const on=p.id===yo||Date.now()-(H.vis?.[p.id]||0)<14000;if(p.on!==on){p.on=on;c=true}}
@@ -163,7 +177,7 @@ let ipV="";setInterval(()=>{if(APP&&host&&P?.wifi&&P.f==="sala"&&v==="sala"&&ipV
 const qr=()=>{const q=qrcode(0,"M");q.addData(enlace());q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})};
 const seg3=(k,l,f=x=>x)=>`<div class="seg">${l.map(x=>`<button data-a="op:${k}:${x}" aria-pressed="${O[k]===x}">${f(x)}</button>`).join("")}</div>`;
 const tu=p=>p.id===yo?" <small>(tú)</small>":"";
-const tabla=()=>`<ul class="pl">${[...P.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<li class="${p.on?"":"off"}"><span>${esc(p.n)}${tu(p)}</span><b>${coma(p.pts||0)}</b></li>`).join("")}</ul>`;
+const tabla=()=>`<ul class="pl">${[...P.pl].sort((a,b)=>b.pts-a.pts).map(p=>`<li data-i="${p.id}" class="${p.on?"":"off"}"><span>${esc(p.n)}${tu(p)}</span><b>${coma(p.pts||0)}</b></li>`).join("")}</ul>`;
 const reto=()=>P.sab?`<div class="reto sab"><b>Sabotaje de ${N1(P.sab.de)}: ${RETOS[P.sab.n].n.toLowerCase()}</b>${RETOS[P.sab.n].d}</div>`:P.reto?`<div class="reto"><b>Reto: ${RETOS[P.reto].n.toLowerCase()}</b>${RETOS[P.reto].d}</div>`:"";
 const salta=t=>host?`<button class="txt" data-a="salta">${t}</button>`:"";
 const mis=()=>M.sec??=lee("ch_sec",{})[sec+P.t]||[],guardaMis=l=>{guarda("ch_sec",{[sec+P.t]:l});quiero({sec:l})};
@@ -176,7 +190,7 @@ const tiro=()=>P.x.tomates&&!actua(yo)?`<div class="tiro"><button data-a="tira:1
 const palabra=()=>`<div class="w ${P.w.length>18?"l":""}">${esc(P.w)}</div>`;
 const rotulo=(p,q="")=>`<div class="card rot"><p>${p}</p>${palabra()}${q}</div>`;
 const claq=()=>`<div class="claq"><u></u><div><span><small>Ronda</small>${P.r} de ${P.R}</span><span><small>Toma</small>${P.toma}</span><span><small>Actúa</small>${esc(nom())}</span></div></div>${P.x2>1?`<p class="c"><b>Última ronda: todo vale el doble</b></p>`:""}`;
-const mudo=()=>`<button class="txt" data-a="mudo">${Son.mudo?"Activar el sonido de este móvil":"Silenciar este móvil"}</button>`;
+const mudo=()=>`<button id="mudo" data-a="mudo" aria-pressed="${!Son.mudo}" aria-label="${Son.mudo?"Activar el sonido de este móvil":"Silenciar este móvil"}">${NOTA(!Son.mudo)}</button>`;
 const lau=(a,b)=>`<div class="lau">${laurel}<div><b>${esc(a)}</b><span>${esc(b)}</span></div>${laurel}</div>`;
 const sw=([k,n,d])=>`<button class="sw" role="switch" aria-checked="${!!O[k]}" data-a="ex:${k}"><span>${n}<small>${k==="rapido"?d.replace("el primer 30 % del tiempo",`los primeros ${O.s*.3} segundos`):d}</small></span><i></i></button>`;
 const cats=l=>`<div class="chips">${l.map(k=>`<button data-a="cat:${k}" aria-pressed="${O.cats.includes(k)}">${CARTAS[k].n}</button>`).join("")}</div>`;
@@ -202,7 +216,7 @@ const S={
 sala(){return["",host?invita():`<h2 class="tit">Estás en el reparto</h2><p>Empezáis cuando ${esc(P.pl[0]?.n)} le dé.${P.oc?" Mientras, escribe alguna mímica.":""}</p>${P.oc?oculta():mimo(RETOS[0].f)}`,
 `<div><h3>${P.pl.length} ${P.pl.length===1?"persona":"personas"}</h3><ul class="pl">${P.pl.map(p=>`<li class="${p.on?"":"off"}"><span>${esc(p.n)}${tu(p)}${p.on?"":" <small>sin conexión</small>"}</span>${host&&p.id!==yo?`<button data-a="fuera:${p.id}">Sacar</button>`:""}</li>`).join("")}</ul></div>`,
 host&&O.ocultas?oculta():"",
-`<div class="end">${host?`<button class="go" data-a="empieza" ${P.pl.filter(p=>p.on).length<2?"disabled":""}>${P.pl.length<2?"Falta gente":"Empezar"}</button><button data-a="ve:crear">Ajustes</button>`:""}${mudo()}</div>`]},
+`<div class="end">${host?`<button class="go" data-a="empieza" ${P.pl.filter(p=>p.on).length<2?"disabled":""}>${P.pl.length<2?"Falta gente":"Empezar"}</button><button data-a="ve:crear">Ajustes</button>`:""}</div>`]},
 lista(){const duo=P.a2?`<p class="c"><b>¡A dúo!</b> Actuáis a la vez, tú y ${N1(P.a===yo?P.a2:P.a)}.</p>`:"";
  if(P.a===yo)return["",claq(),`<h2 class="tit c">Te toca, ${N1(yo)}</h2>${duo}`,rotulo(`${esc(P.cat)}. Que no la vean.`),reto(),`<div class="end"><button class="go" data-a="go">¡Acción!</button><button data-a="cam" ${P.cam?"":"disabled"}>Cambiar la mímica (${P.cam})</button></div>`];
  if(P.a2===yo)return["",claq(),`<h2 class="tit c">Te toca, ${N1(yo)}</h2>${duo}`,rotulo(`${esc(P.cat)}. Que no la vean.`),reto(),`<p class="c">Los botones los lleva ${N1(P.a)}.</p>`];
@@ -229,18 +243,22 @@ nota(){const sig=host?`<button class="go" data-a="sig">Siguiente</button>`:`<p c
  if(P.de&&!P.tr)l.push(`La mímica oculta era de <b>${N1(P.de)}</b>.`);
  const t=l.length?`<div class="g" style="gap:6px">${l.map(x=>`<p>${x}</p>`).join("")}</div>`:"";
  const pie=`<p id="pub" class="c"></p>${tiro()}<div><h3>Clasificación</h3>${tabla()}</div>`;
- if(!P.g)return["",`<h2 class="tit c">${P.tarde?"¡Corten! Se acabó el tiempo":"¡Corten!"}</h2>`,rotulo(`Nadie puntúa. ${esc(nom())} ${P.a2?"tenían":"tenía"} que hacer:`),t,pie,`<div class="end">${sig}${P.tarde&&P.a===yo?`<button class="txt" data-a="justo">La han adivinado justo a tiempo</button>`:""}</div>`];
+ if(!P.g)return["",`<h2 class="tit c">${P.tarde?"¡Corten! Se acabó el tiempo":"¡Corten!"}</h2>`,P.tarde?gancho():"",rotulo(`Nadie puntúa. ${esc(nom())} ${P.a2?"tenían":"tenía"} que hacer:`),t,pie,`<div class="end">${sig}${P.tarde&&P.a===yo?`<button class="txt" data-a="justo">La han adivinado justo a tiempo</button>`:""}</div>`];
  return["",`<h2 class="tit">${P.tr?`${a} suma ${coma(P.pt)}`:`${N1(P.g)} suma ${P.pg} y ${a} suma ${coma(P.pt)}`}</h2>`,t,P.x.jurado?Object.keys(P.v).length?`<p>La crítica dice: <b>${coma(P.m)}</b> de media</p><div class="votes">${Object.entries(P.v).sort((x,y)=>y[1]-x[1]).map(([i,x])=>`<div><b>${coma(x)}</b>${N1(i)}</div>`).join("")}</div>`:"<p>No ha votado nadie.</p>":"",pie,`<div class="end">${sig}</div>`]},
 fin(){const o=[...P.pl].sort((a,b)=>b.pts-a.pts),g=o.filter(p=>p.pts===o[0].pts);return["finc",telon(1),retrato(10),`<h2 class="tit c">${g.length>1?"Empate: "+g.map(p=>esc(p.n)).join(" y "):"Gana "+esc(o[0].n)}</h2>`,tabla(),P.pr?.length?`<h3 class="c" style="font-size:30px;margin-top:10px">Palmarés</h3><div class="g">${P.pr.map(([a,b])=>lau(a,b)).join("")}</div>`:"",`<p class="c" style="font:italic 500 44px Bodo,serif">Fin</p><div class="end">${host?`<button class="go" data-a="revancha">Otra partida, misma gente</button><button data-a="mas">Una ronda más</button><button class="txt" data-a="salir">Salir</button>`:`<p class="c">${P.cerrada?`${esc(P.pl[0]?.n)} ha cerrado la partida.`:"Si hay otra partida, sigues dentro."}</p>`}</div>`]}};
 let ant="",nb=5;
 function pinta(){arma();efectos();if(P&&P.f!=="lista"&&P.f!=="actua")abreSab=false;
- const[c,...h]=V[v](),vuelta=v==="inicio"?"":v!=="sala"||!P||echado||P.f==="cerrada"?"Atrás":P.f==="fin"||!host?"Salir de la partida":"Cancelar la partida",x=c+vuelta+h.join(""),a=$("#app");document.body.className=v==="sala"&&P&&(P.f==="lista"||P.f==="sala")?"rojo":"";
- if(x!==ant){const clave=v+(P?.f||"")+(P?.t||""),s=clave===pinta.k?scrollY:0;pinta.k=clave;ant=x;const i=document.activeElement,o=$("#ocu"),t=o?.value,foc=i===o&&o,q=foc&&o.selectionStart,cl=$(".claq");a.className=c;a.innerHTML=(vuelta?`<button id="vuelta" data-a="atras"><i aria-hidden="true"></i>${vuelta}</button>`:"")+h.join("");
+ const[c,...h]=V[v](),vuelta=v==="inicio"?"":v!=="sala"||!P||echado||P.f==="cerrada"?"Atrás":P.f==="fin"||!host?"Salir de la partida":"Cancelar la partida",x=c+vuelta+Son.mudo+h.join(""),a=$("#app");document.body.className=(v==="sala"&&P&&(P.f==="lista"||P.f==="sala")?"rojo":"")+(cine()?" cine":"")+(v==="sala"&&P?.f==="actua"&&document.body.classList.contains("prisa")?" prisa":"");
+ if(x!==ant){const clave=v+(P?.f||"")+(P?.t||""),s=clave===pinta.k?scrollY:0;pinta.k=clave;ant=x;const i=document.activeElement,o=$("#ocu"),t=o?.value,foc=i===o&&o,q=foc&&o.selectionStart,cl=$(".claq");a.className=c+(clave!==pinta.c?" nuevo f-"+(v==="sala"?P?.f:v):P?.f==="sala"&&P.pl.length>pinta.n?" llega":"");pinta.n=P?.pl.length||0;a.innerHTML=mudo()+(vuelta?`<button id="vuelta" data-a="atras"><i aria-hidden="true"></i>${vuelta}</button>`:"")+h.join("");
   if(cl&&s!==0||cl&&clave===pinta.c)$(".claq u")?.style.setProperty("animation","none");pinta.c=clave;
-  if(t&&$("#ocu"))$("#ocu").value=t;if(foc&&$("#ocu")){$("#ocu").focus();$("#ocu").setSelectionRange(q,q)}scrollTo(0,s);seg=-1;
+  if(t&&$("#ocu"))$("#ocu").value=t;if(foc&&$("#ocu")){$("#ocu").focus();$("#ocu").setSelectionRange(q,q)}scrollTo(0,s);seg=-1;if(a.classList.contains("f-nota"))mueveTabla();
   if($("#barra")){$("#barra").value=nb;barra()}}
  if(P&&$("#cnt"))$("#cnt").textContent=`Han votado ${Object.keys(P.v).length} de ${votan().length}.`;
  if(P&&$("#pub")){const s=i=>Object.values(P.re||{}).reduce((a,x)=>a+x[i],0),o=s(0),ap=s(1),e=$("#pub");e.hidden=!(o+ap);e.textContent=`El público: ${ap} ${ap===1?"aplauso":"aplausos"} y ${o} ${o===1?"tomate":"tomates"}.`}}
+// La clasificación empieza como estaba y se recoloca con los puntos nuevos
+function mueveTabla(){const l=[...document.querySelectorAll(".pl li")],an=ya?.pts;if(!cine()||!an||!l.length)return;const v0=[...l].sort((x,y)=>(an[y.dataset.i]||0)-(an[x.dataset.i]||0)),y=l.map(e=>e.offsetTop),E={duration:800,delay:1100,fill:"backwards",easing:"cubic-bezier(.5,0,.2,1)"};
+ l.forEach((e,i)=>{const d=y[v0.indexOf(e)]-y[i],b=e.querySelector("b"),de=an[e.dataset.i]||0,a=pj(e.dataset.i).pts;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:"none"}],E);
+  if(de!==a){const t0=performance.now()+1100;b.textContent=coma(de);b.style.color=a>de?"var(--o)":"#ff8a78";const paso=t=>{const k=Math.min(1,Math.max(0,(t-t0)/800));if(!b.isConnected)return;b.textContent=coma(k<1?Math.round((de+(a-de)*k)*10)/10:a);if(k<1)requestAnimationFrame(paso)};requestAnimationFrame(paso);setTimeout(()=>b.textContent=coma(a),2300)}})}
 function barra(){const b=$("#barra");nb=+b.value;b.style.setProperty("--p",nb*10+"%");$("#num").textContent=coma(nb);$("#vale").textContent=nb?`Vale ${coma(nb/5*P.x2)} ${nb*P.x2===5?"punto":"puntos"}`:"No vale nada";$("#cara").innerHTML=cara(nb)}
 document.addEventListener("input",e=>{if(e.target.id==="barra")barra();if(e.target.id==="nombre")M.n=limpia(e.target.value)});
 document.addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="oculta"){const c=$("#ocu"),w=c.value.trim();c.value="";if(w&&mis().length<5)guardaMis([...mis(),w]);$("#ocu")?.focus();return}const w=$("#nueva")?.value.trim();if(w&&!O.mias.includes(w)){O.mias.push(w);guarda("ch_o",O);pinta();$("#nueva").focus()}});
@@ -305,7 +323,8 @@ salir(){cierraDlg();const k=Math.max(Date.now(),(P?.k||0)+1);
  suelta(!P||echado||P.cerrada?null:host?{...P,cerrada:true,k}:{id:yo,n:M.n,k,adios:1});
  host=echado=false;P=null;H=null;M={id:yo,n:M.n};v="inicio";history.replaceState(history.state,"",direc());pinta();scrollTo(0,0)}};
 document.addEventListener("pointerdown",()=>Son.abre(),true);
-document.addEventListener("click",e=>{Son.abre();const b=e.target.closest("[data-a]");if(!b)return;const[f,...x]=b.dataset.a.split(":");A[f](...x)});
+document.addEventListener("click",e=>{Son.abre();const b=e.target.closest("[data-a]");if(!b)return;const[f,...x]=b.dataset.a.split(":");if(!["tira","vota","go","stop"].includes(f))son("toque");A[f](...x)});
+{const c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=130;const d=g.createImageData(130,130);for(let i=0;i<d.data.length;i+=4){const k=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=k;d.data[i+3]=Math.random()*150}g.putImageData(d,0,0);document.documentElement.style.setProperty("--grano",`url(${c.toDataURL()})`)}
 {const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)){if(lee("ch_h")?.sec===h)A.sigue();else{sec=h;v="entrar";pinta()}}else pinta()}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)&&h!==sec)location.reload()});
 }
