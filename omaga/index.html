@@ -143,7 +143,10 @@ dialog[open]{animation:sale .2s ease-out}@keyframes sale{from{transform:translat
 #net:empty{display:none}#net{flex:none;background:#111;color:#fff;text-align:center;font-weight:700;font-size:14px;line-height:1.3;padding:6px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.own em{display:block}</style></head><body>
+.own em{display:block}
+.toca{background:none;border:0;border-radius:0;width:100%;min-height:52px;padding:10px 4px 2px;font-size:17px;line-height:1.25;color:var(--soft);display:grid;gap:2px;place-content:center;text-align:center}
+.toca b{font-size:22px;color:var(--ink)}.toca:not(:has(b)),.toca span{animation:pista .4s ease-out 3s both}.toca.ya{animation-delay:1.2s}@keyframes pista{from{opacity:0;transform:translateY(6px)}}
+.juego:has(.toca:not([disabled])){cursor:pointer}.juego .card{transition:scale .12s}.juego:has(.toca:not([disabled])):active:not(:has(button:not(.toca,.card):active)) .card{scale:.98}</style></head><body>
 <div id="net" role="status"></div>
 <main id="app"></main>
 <div id="toast" role="status"></div>
@@ -175,7 +178,7 @@ safe-buffer/index.js:
 </script>
 <script>{
 const MANDO=true;
-const T={pregunta:["Pregunta","Lee la carta en voz alta y dale al reloj"],duelo:["Duelo","Lee el tema en voz alta y retad"],mimica:["Mímica","Que no la vea nadie más"],dedo:["A dedo","Léela en voz alta y señalad todos a la vez"],norma:["Norma","Léela en voz alta. Dura una ronda entera"],marron:["Marrón","A ver qué te cae"],pareja:["Pareja","Respondéis los dos a la vez"]},
+const T={pregunta:["Pregunta","Léela en voz alta y toca para poner el reloj"],duelo:["Duelo","Lee el tema en voz alta y retad"],mimica:["Mímica","Que no la vea nadie más"],dedo:["A dedo","Léela en voz alta y señalad todos a la vez"],norma:["Norma","Léela en voz alta. Dura una ronda entera"],marron:["Marrón","A ver qué te cae"],pareja:["Pareja","Respondéis los dos a la vez"]},
 LN=["Absurdo","Piques","Guarro","Sin filtro"];
 // ---------- Estado compartido ----------
 // MANDO es la página que abren los invitados: pinta lo que manda el móvil que lleva la partida y no lleva cartas.
@@ -339,10 +342,16 @@ function run(sec,end,ya=0){stop();t0=performance.now()-ya*1000;let ls=Math.ceil(
 
 // ---------- Piezas de las pantallas ----------
 // Pinta la pantalla conservando la portada, las cartas y los paneles que no han cambiado: así no se reinician sus animaciones
-let pintado=[];function pinta(h){const t=document.createElement("template");t.innerHTML=h;const n=[...t.content.children],v=[...app.children],p=n.map(e=>e.outerHTML);
-  n.forEach((e,k)=>{if(!v[k])app.append(e);else if(p[k]!==pintado[k]||!/^(hero|pan|card)/.test(e.className))v[k].replaceWith(e)});v.slice(n.length).forEach(e=>e.remove());pintado=p}
+let pintado=[],desde=0,cual="";function pinta(h){if(cual!==(cual=S.scr+marca()))desde=performance.now();const t=document.createElement("template");t.innerHTML=h;const n=[...t.content.children],v=[...app.children],p=n.map(e=>e.outerHTML);
+  n.forEach((e,k)=>{if(!v[k])app.append(e);else if(p[k]!==pintado[k]||v[k].disabled||!/^(hero|pan|card|toca)/.test(e.className))v[k].replaceWith(e)});v.slice(n.length).forEach(e=>e.remove());pintado=p}
 const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,l])=>`<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("")}</div>`,
 ico=(a,on,l,d)=>`<button data-a="${a}" class="ico" aria-pressed="${!!on}" aria-label="${l}"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/>${on?"":'<path d="M3 3L23 23" stroke="#ff5a4d" stroke-width="4"/>'}</svg></button>`,
+// Lo que solo tiene un siguiente paso no lleva botón: vale tocar cualquier parte de la pantalla. «toca» es la pista, que sale a los pocos segundos.
+toca=(a,l,c="",v="")=>`<button data-a="${a}" data-v="${v}" class="toca ${c}">${l}</button>`,
+pasa=()=>S.pl.some(q=>q.p>=S.goal)?"Toca la pantalla para ver quién ha ganado":"Toca la pantalla para seguir",
+hecho=e=>e==="doble"?"Toca la pantalla para ver la pregunta":e==="prueba"?"Toca la pantalla para ver cuál":"Toca la pantalla cuando esté hecho",
+// El botón que corresponde a un toque. Recién cambiada la pantalla no cuenta, para no pasar dos cosas de golpe
+toque=e=>{const b=e.target.closest("[data-a]"),ya=performance.now()-desde>350;return b?b.dataset.a!=="swap"||ya?b:null:S.scr==="game"&&ya?app.querySelector(".toca"):null},
 B=(a,l,c="",v="")=>`<button data-a="${a}" data-v="${esc(v)}" class="${c}">${l}</button>`,
 mark=(a,x="",v="",k="")=>{const y=k==="ok"||a==="yes"||a==="psi";return `<button data-a="${a}" data-v="${v}" class="mk ${y?"ok":"ko"}" aria-label="${y?"Vale":"No vale"}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${y?"M9 26L20 37L40 12":"M12 12L36 36M36 12L12 36"}" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>${x}</button>`},
 tg=(a,v,on,l,c="")=>`<button class="tg ${c}" data-a="${a}" data-v="${v}" aria-pressed="${on}"><span>${l}</span><i></i></button>`;
@@ -416,24 +425,24 @@ function gameM(){const c=S.card,p=cur(),l=lector(),mi=mios(),yo1=i=>mi.includes(
     if(!i)hint(de.length===1?`Decide ${n(de[0])}.`:`Votos: ${ya} de ${de.length}. ${f.length?`Falta${f.length>1?"n":""} ${f.map(n).join(", ")}.`:""}`);if(!MANDO&&!i&&f.length&&ya)act+=B("cerrar","No esperar más","link")};
   if(S.ph==="back")body=`<div class="card ${c.t}"><div class="tapa">${candy(c.t)}<h3>${name}</h3></div></div>`;
   else if(S.ph==="front"){
-    if(c.t==="pregunta"){if(yo1(l.id)||!yo1(p.id))body=card(head()+txt+sm(yo1(l.id)?`Léesela en voz alta a ${nom} y pon el reloj.${varios&&yo1(p.id)?` ${nom}, no mires.`:""}`:`La lee ${n(l.id)}.`));
+    if(c.t==="pregunta"){if(yo1(l.id)||!yo1(p.id))body=card(head()+txt+sm(yo1(l.id)?`Léesela en voz alta a ${nom} y toca para poner el reloj.${varios&&yo1(p.id)?` ${nom}, no mires.`:""}`:`La lee ${n(l.id)}.`));
       else body=tapada("Prepárate",`${n(l.id)} te lee la pregunta. Con el reloj en marcha, di lo primero que se te pase por la cabeza.`);
-      if(hay("begin"))act=`<div class="act">${B("begin","Poner el reloj","go w")}</div>`;else if(!yo1(p.id))hint(`${n(l.id)} pone el reloj`)}
-    else if(c.t==="mimica"){if(yo1(p.id)){body=card(head()+txt+sm(`40 segundos, sin hablar ni hacer ruidos. ${varios?`Que solo la vea ${nom}.`:"Solo la ves tú."}`));act=`<div class="act">${B("begin","Poner el reloj","go w")}</div>`}else body=tapada("Toca adivinar",`${nom} está mirando su mímica.`)}
-    else if(c.t==="duelo"){body=card(head()+txt+sm(`Una cosa cada uno por turnos, 5 segundos. Empieza ${nom}.`));if(hay("begin"))act=`<div class="act">${B("begin","Que empiece el duelo","go w")}</div>`;else hint("Lo empiezan ellos")}
+      if(hay("begin"))act=toca("begin","Toca la pantalla para poner el reloj");else if(!yo1(p.id))hint(`${n(l.id)} pone el reloj`)}
+    else if(c.t==="mimica"){if(yo1(p.id)){body=card(head()+txt+sm(`40 segundos, sin hablar ni hacer ruidos. ${varios?`Que solo la vea ${nom}.`:"Solo la ves tú."}`));act=toca("begin","Toca la pantalla para poner el reloj")}else body=tapada("Toca adivinar",`${nom} está mirando su mímica.`)}
+    else if(c.t==="duelo"){body=card(head()+txt+sm(`Una cosa cada uno por turnos, 5 segundos. Al decirla, toca la pantalla y le toca al otro. Empieza ${nom}.`));if(hay("begin"))act=toca("begin","Toca la pantalla para empezar el duelo");else hint("Lo empiezan ellos")}
     else if(c.t==="dedo"){body=card(head()+txt+sm("Votad cada uno en su móvil. Quien más dedos se lleve, paga."));vota()}
-    else if(c.t==="norma"){body=card(head()+txt+sm("Quien la rompa, paga en el momento. Dura una ronda entera."));if(hay("norma"))act=`<div class="act">${B("norma","Queda dicho","go w")}</div>`;else hint(`La lee ${nom}`)}
-    else if(c.t==="pareja"){body=card(head()+txt+sm(c.r?"":"A la de tres, los dos a la vez. Los demás decís si coinciden."));if(!c.r)vota();else if(hay("begin"))act=`<div class="act">${B("begin","Poner el reloj","go w")}</div>`}
+    else if(c.t==="norma"){body=card(head()+txt+sm("Quien la rompa, paga en el momento. Dura una ronda entera."));if(hay("norma"))act=toca("norma","Toca la pantalla para seguir");else hint(`La lee ${nom}`)}
+    else if(c.t==="pareja"){body=card(head()+txt+sm(c.r?"":"A la de tres, los dos a la vez. Los demás decís si coinciden."));if(!c.r)vota();else if(hay("begin"))act=toca("begin","Toca la pantalla para poner el reloj")}
     else{body=card(head()+txt);const q=S.pl.filter(q=>q!==p&&(c.e!=="robar"||q.p>0));if(!yo1(p.id))hint(`Lo decide ${nom}`);
-      else act=["robar","cambio","robavida","reparte"].includes(c.e)?`<div class="pick">${q.map(q=>B("marron",`${esc(q.n)}${c.e==="robar"||c.e==="cambio"?` (${q.p})`:""}`,"",q.id)).join("")}</div>`:`<div class="act">${B("marron",c.e==="doble"?"Venga esa pregunta":c.e==="prueba"?"A ver cuál":"Hecho","go w")}</div>`}
+      else act=["robar","cambio","robavida","reparte"].includes(c.e)?`<div class="pick">${q.map(q=>B("marron",`${esc(q.n)}${c.e==="robar"||c.e==="cambio"?` (${q.p})`:""}`,"",q.id)).join("")}</div>`:toca("marron",hecho(c.e))}
     if(hay("skip"))act+=B("skip","Saltar esta carta","link")}
   else if(S.ph==="run"){
-    if(c.t==="duelo"){top=yo1(c.w)&&!varios?"¡Te toca!":"Responde";w=n(c.w);body=card(fill+head(num)+txt);act=`<div class="act">${hay("swap")?B("swap","Dicho, le toca al otro","go w"):""}${hay("bad")?B("bad","Repetida o no vale","w"):""}</div>`}
+    if(c.t==="duelo"){top=yo1(c.w)&&!varios?"¡Te toca!":"Responde";w=n(c.w);body=card(fill+head(num)+txt);act=(hay("swap")?toca("swap",varios?"Toca la pantalla en cuanto lo diga":"Toca la pantalla en cuanto lo digas","ya"):"")+(hay("bad")?`<div class="act">${B("bad","Repetida o no vale","w")}</div>`:"")}
     else if(c.t==="mimica"&&!yo1(p.id)){body=tapada("¿Qué es?","Gritad lo que se os ocurra.",num)}
-    else{body=card(fill+head(num)+txt);if(hay("done"))act=`<div class="act">${B("done",c.t==="mimica"?"¡Adivinada!":"Ya está","go w")}</div>`}}
+    else{body=card(fill+head(num)+txt);if(hay("done"))act=toca("done",c.t==="mimica"?"Toca la pantalla cuando la adivinen":yo1(p.id)&&!varios?"Toca la pantalla cuando respondas":"Toca la pantalla cuando responda","ya")}}
   else if(S.ph==="judge"){const j=c.j&&get(c.j);body=card(head(S.late?"<h3>¡Tiempo!</h3>":"")+txt+sm(c.t==="mimica"?"¿La ha adivinado alguien?":c.r?"¿Lo ha conseguido alguno?":j?`Decide ${esc(j.n)}.`:"¿Vale? Lo votáis los demás."));vota()}
   else{body=card(head()+`<ul class="res">${S.res.m.map(x=>`<li>${esc(x)}</li>`).join("")}${S.res.pen.map((q,k)=>`<li>${q.b?vaso:""}${esc(q.x)}${puede("alt",k,mi)?B("alt",q.b?"Mejor una prueba":"Otra prueba","",k):""}</li>`).join("")}</ul>`);
-    if(!MANDO||hay("next"))act=`<div class="act">${B("next",S.pl.some(q=>q.p>=S.goal)?"Ver quién ha ganado":"Siguiente turno","go w")}</div>`;else hint(`Pasa el turno ${[...new Set([...S.res.pen.map(q=>n(q.id)),nom])].join(" o ")}`)}
+    if(!MANDO||hay("next"))act=toca("next",pasa());else hint(`Pasa el turno ${[...new Set([...S.res.pen.map(q=>n(q.id)),nom])].join(" o ")}`)}
   return bar()+`<div class="who"><p>${top}</p><h2>${w}</h2></div>${body}${act}${pie}${rules()}${scores()}${foot()}`}
 
 // ---------- Página de invitados: enseña lo que toca y manda lo que se pulsa ----------
@@ -457,11 +466,11 @@ function render(){const f=document.activeElement?.id==="name",dentro=S.m?.[yo];
   app.className=dentro&&S.scr==="game"&&!cerrada&&!fuera?"juego":"";pinta(!mira?caja1("Escanea el QR","Para entrar, apunta con la cámara al QR del móvil que lleva la partida."):cerrada?caja1("Se ha cerrado la partida","Si montáis otra, escanea el QR nuevo."):fuera?caja1("Estás fuera","La partida sigue sin ti. Para volver, escanea otra vez el QR."):!kE?caja1("Buscando la partida…","El móvil que la lleva tiene que tener Omaga! abierto y la pantalla encendida."):
     !dentro?entrar():S.scr==="game"?gameM():S.scr==="fin"?fin():conPortada(`<section class="pan"><h2>${S.on?"Un momento":"Estás dentro"}</h2><p>${S.on?`${esc(S.jefe)} está en el menú. La partida sigue ahora.`:`Empieza cuando le dé ${esc(S.jefe)}.`}</p>${lista()}</section>${B("dlg","Añadir una carta al mazo")}`));
   if(f)$("name")?.focus({preventScroll:true});volt=false;S.pl.forEach(p=>ant[p.id]={p:p.p,v:p.v});Son.mudo(mudo);document.body.dataset.sala=S.scr}
-app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled||e.detail>1&&S.scr!=="setup"&&!/^(swap|snd|mus)$/.test(b.dataset.a))return;const a=b.dataset.a,v=b.dataset.v||"";awake();
+app.addEventListener("click",e=>{const b=toque(e);if(!b||b.disabled||e.detail>1&&S.scr!=="setup"&&!/^(swap|snd|mus)$/.test(b.dataset.a))return;const a=b.dataset.a,v=b.dataset.v||"";awake();
   if(a==="snd"){mudo=S.snd;S.snd=!mudo;caja.pon("mudo",mudo);Son.mudo(mudo);Son.toca("pop");return render()}if(a==="atras")return void window.atras();if(a==="dlg"){$("burrada").value="";dlg.showModal();$("burrada").focus();return}
   Son.toca({swap:"pong",done:"clac",norma:"trazo",skip:"papel"}[a]||"tic");
   if(a==="soy"){if(pide)return;pide=v;setTimeout(()=>pide="",4000);return manda("entra",{k:v})}
-  if(!puede(a,v,mios()))return;for(const x of a==="voto"||a==="alt"?[b]:app.querySelectorAll(".act button"))x.disabled=true;if(a==="voto"){S.vt={...S.vt,[v.split(":")[0]]:1};antes="";render()}manda(a,v)});
+  if(!puede(a,v,mios()))return;for(const x of a==="voto"||a==="alt"?[b]:app.querySelectorAll(".act button,.toca"))x.disabled=true;if(a==="voto"){S.vt={...S.vt,[v.split(":")[0]]:1};antes="";render()}manda(a,v)});
 app.addEventListener("input",e=>{draft[e.target.id]=e.target.value});
 app.addEventListener("submit",e=>{e.preventDefault();const n=$("name").value.trim();if(!n)return $("name").focus();awake();manda("entra",{n})});
 $("kd").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;kind=t;for(const b of $("kd").children)b.setAttribute("aria-pressed",b.dataset.t===t)});
