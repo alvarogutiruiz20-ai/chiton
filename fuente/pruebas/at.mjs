@@ -21,7 +21,7 @@ await ve(L,'3 personas');await fuera(L);await ve(L,'¿Salir de la partida?');awa
 await L.click('[data-a=atras]');await L.click('#dlg [data-a=salir]');await ve(L,'Crear partida');await ve(H,'2 personas');ok('invitado sale de la sala',1);
 await L.goto('about:blank');await L.goto(u);await L.fill('#nombre','Luis');await L.click('[data-a=entra]');await ve(H,'3 personas');await H.waitForTimeout(3200);ok('vuelve y no lo echa una despedida vieja',await hay(H,'text=3 personas'));
 await H.click('[data-a="ve:crear"]');await fuera(H);await H.waitForSelector('.qr');ok('ajustes con partida → sala',1);
-await H.click('[data-a=empieza]');await H.click('[data-a=go]');await A.waitForSelector('.lead');
+await H.click('[data-a=empieza]');await H.waitForTimeout(800);await H.click('[data-a=go]');await A.waitForSelector('.lead');
 await fuera(H);await ve(H,'¿Cancelar la partida?');await sh(H,'cancelar');await H.click('#dlg .go');ok('seguir en la partida',await hay(H,'[data-a=stop]'));
 await sh(H,'actua');await sh(A,'mira');
 await A.click('[data-a=atras]');await A.click('#dlg [data-a=salir]');await ve(A,'Crear partida');await H.waitForTimeout(400);ok('sigue sin Ana',await hay(H,'[data-a=stop]'));

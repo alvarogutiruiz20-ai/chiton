@@ -15,7 +15,7 @@ for(let k=0;k<400;k++){ if(await ev(H,'[data-a=revancha]'))break;
  for(const p of ps){ if(p.isClosed())continue;
   if(await ev(p,'[data-a=go]')){if(!shots.has('a')){shots.add('a');await p.click('[data-a=cam]');await p.waitForSelector('text=(1)');await sh(p,'05');await sh(ps.find(x=>x!=p),'06')}if(turns<6)for(const q of ps)if(q!=p&&(turns+ps.indexOf(q))%2){const d=q.locator('[data-a=dob]');if(await d.count()&&await d.click({timeout:2500}).then(()=>1,()=>0)){await q.waitForSelector('text=/Te la juegas|has escrito tú/');console.log('apuesta',ps.indexOf(q),'turno',turns+1);await sh(q,'30-'+turns)}}
    if(await p.locator('text=¡A dúo!').count()){console.log('duo en',turns+1);await sh(p,'31');for(const q of ps)if(q!=p&&await q.locator('text=¡A dúo! Actuáis').count())await sh(q,'32')}if(turns==1){const q=ps.find(x=>x!=p);await q.click('[data-a=absab]');await sh(q,'40');await q.click('[data-a="sab:4"]');await p.waitForSelector('text=Sabotaje de');await sh(p,'41')}
-   await p.click('[data-a=go]');await p.waitForSelector('[data-a=stop]');turns++;
+   await p.waitForTimeout(800);await p.click('[data-a=go]');await p.waitForSelector('[data-a=stop]');turns++;
    if(turns==1||turns==6){for(const q of ps)if(q!=p&&await q.locator('[data-a="tira:1"]').count())for(let i=0;i<4;i++)await q.click('[data-a="tira:'+i%2+'"]');await p.waitForTimeout(330);await sh(p,'42-'+turns);await sh(ps.find(x=>x!=p),'43-'+turns)}
    if(turns==5){let q;for(const x of ps)if(x!=p&&await x.locator('[data-a=absab]').count())q??=x; // a dúo, quien acompaña no puede sabotear
    await q.click('[data-a=absab]');await q.locator('.chips [data-a^="sab:"]').last().click();await p.waitForSelector('text=Sabotaje de');console.log('sabotaje en plena actuación ok')}
