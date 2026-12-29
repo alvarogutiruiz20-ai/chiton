@@ -161,11 +161,28 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 @keyframes luz{0%,100%{opacity:0}31%{opacity:.05}33%{opacity:0}62%{opacity:.08}63%{opacity:0}65%{opacity:.04}67%{opacity:0}}
 @keyframes late{0%,100%{opacity:.55}20%{opacity:1}}
 .qr{position:relative;z-index:7}
+/* Cómo se juega */
+.toca{cursor:pointer;touch-action:pan-y}.acto{font:italic 500 18px/1.2 Bodo,serif;color:var(--o);margin:2px 0 -4px}
+.lam{flex:1 1 0;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px;pointer-events:none;width:100%;max-width:400px;margin:0 auto}
+.lam .rot{flex:none;min-height:0;padding:18px}.lam .face{width:min(56%,24vh);margin:0 auto}.lam .fig{width:min(54%,24vh)}.lam .lead{width:min(50%,22vh)}.lam .lead b{font-size:min(20vw,10vh,90px)}.lam .mia .claq{margin-top:34px}
+.lam>svg{flex:0 1 auto;min-height:0}
+.lam input[type=range]{height:58px}.expl{margin:-6px 0 0;min-height:5.8em;text-wrap:balance}
+.suma{border-top:1px solid #4a4037}.suma b{color:var(--o);font-size:28px}.suma .menos{color:#ff8a78}
+.lam .pick div,.lam .tiro div{border:1px solid var(--i);border-radius:3px;min-height:60px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:500;font-size:20px}.lam .pick .si{background:var(--i);color:var(--n)}
+.bocas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.bocas span{background:#3a322b;padding:6px 13px;border-radius:16px;font-size:17px}.bocas .si{background:var(--i);color:var(--n);font-weight:600}
+.duo{display:flex;justify-content:center}.duo .fig{width:min(48%,26vh);margin:0}.duc{width:min(34%,17vh);margin:0 auto}
+.cine .nuevo .duc{animation:canto 1.4s .2s both cubic-bezier(.2,.7,.3,1)}@keyframes canto{0%{transform:translateY(-60px) rotateY(0)}100%{transform:rotateY(1080deg)}}
+.cine .nuevo .bocas span{animation:sube .3s .5s backwards}.cine .nuevo .bocas span+span{animation-delay:1.3s}.cine .nuevo .bocas .si{animation-delay:2.1s}.cine .nuevo .suma li{animation:sube .4s .9s backwards}.cine .nuevo .suma li+li{animation-delay:1.3s}
+.puntos{display:flex;justify-content:center;gap:7px}.puntos i{width:7px;height:7px;border-radius:50%;background:#6d6253}.puntos .on{background:var(--i);transform:scale(1.4)}
+#pasa{margin:-6px auto -8px;color:var(--i);animation:pista .5s 1.2s backwards}
+@media(max-height:640px){.lam{gap:8px;min-height:170px}.lam .rot{padding:12px}.expl{min-height:0;font-size:17px;line-height:1.35}.lam .reto{padding:8px 13px}.lam .reto b{font-size:18px}.lam .pl li{padding:4px 0}.toca .tit{font-size:28px}}
+@media(min-width:760px) and (max-height:979px){.lam{gap:6px}.lam>svg{max-height:16vh}.lam .pl li{padding:4px 0}.lam .reto{padding:8px 13px}}
 /* Entradas: solo la primera vez que sale cada pantalla */
+.nuevo{animation:funde .28s backwards}@keyframes funde{0%{opacity:0}}
 .cine .nuevo.f-lista,.cine .nuevo.f-nota,.cine .nuevo.f-sala,.cine .nuevo.f-cerrada{animation:iris .75s backwards cubic-bezier(.5,0,.4,1)}
 @keyframes iris{0%{clip-path:circle(0 at 50% 42vh)}35%{clip-path:circle(16vmin at 50% 42vh)}50%{clip-path:circle(15vmin at 50% 42vh)}100%{clip-path:circle(140vmax at 50% 42vh)}}
-.cine .f-crear>*,.cine .f-reglas>*{animation:sube .45s backwards}
-.cine .f-crear>:nth-child(n+4),.cine .f-reglas>:nth-child(n+4){animation-delay:.08s}.cine .f-crear>:nth-child(n+5),.cine .f-reglas>:nth-child(n+5){animation-delay:.16s}.cine .f-crear>:nth-child(n+6),.cine .f-reglas>:nth-child(n+6){animation-delay:.24s}
+.cine .f-crear>*{animation:sube .45s backwards}
+.cine .f-crear>:nth-child(n+4){animation-delay:.08s}.cine .f-crear>:nth-child(n+5){animation-delay:.16s}.cine .f-crear>:nth-child(n+6){animation-delay:.24s}
 @keyframes sube{0%{opacity:0;transform:translateY(22px)}}
 .cine .nuevo:not(.f-actua) .w{animation:rotulo .8s .3s both steps(14)}
 @keyframes rotulo{0%{clip-path:inset(-10% 100% -20% 0)}100%{clip-path:inset(-10% -5% -20% 0)}}
@@ -219,14 +236,16 @@ button{transition:transform .12s,background-color .18s,color .18s,border-color .
 @media(max-height:480px){.cover .foco{display:none}.cen{height:64px}.go{min-height:50px}.rot{min-height:120px}.tit{font-size:32px}}
 /* Tableta u ordenador */
 @media(min-width:700px) and (min-height:481px){.cur{width:clamp(120px,24vw,420px)}}
+@media(min-width:760px) and (min-height:760px){#app:not(.cover):not(.finc),#dlg .card,.finc>.pl,.finc>h2,.finc>h3,.finc>.g{zoom:1.15}}
+@media(min-width:760px) and (min-height:980px){#app:not(.cover):not(.finc),#dlg .card,.finc>.pl,.finc>h2,.finc>h3,.finc>.g{zoom:1.3}}
 .steps{margin:0;padding-left:1.2em;display:grid;gap:10px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:reduce){#fx .mo{animation-duration:.6s}.claq u,.mia .claq u,#pista{animation:none}#fx .to,#fx .ro{animation-duration:1s}}
+@media(prefers-reduced-motion:reduce){#fx .mo{animation-duration:.6s}.claq u,.mia .claq u,#pista,#pasa,.nuevo{animation:none}#fx .to,#fx .ro{animation-duration:1s}}
 </style></head><body><div id="net" role="status"></div><div id="fx" aria-hidden="true"></div><div id="peli" aria-hidden="true"><div id="grano"></div><i></i><i></i><div id="luz"></div></div><div id="fx2" aria-hidden="true"></div><main id="app"></main><div id="dlg" hidden></div>
-<script>%%MQTT%%</script>
-<script>%%QR%%</script>
 <script>%%CARTAS%%</script>
 <script>%%DIBUJOS%%</script>
 <script>%%SONIDO%%</script>
 <script>%%JUEGO%%</script>
+<script>%%MQTT%%</script>
+<script>%%QR%%</script>
 </body></html>

@@ -9,7 +9,7 @@ const atras=p=>p.goBack({timeout:1500}).catch(()=>{}); // el botón del navegado
 const fuera=async p=>APP?p.evaluate(()=>window.atras()):(await atras(p),true);
 const H=await mk(APP?'http://127.0.0.1:8765/':'http://localhost:9100/',APP&&(()=>{window.ChitonApp={ip:()=>"192.168.77.1:8765",wifi(){},ajustes(){},comparte(){}}}));
 if(APP)ok('en el inicio, atrás sale de la app',await H.evaluate(()=>window.atras())===false);
-await H.click('[data-a="ve:reglas"]');await sh(H,'reglas');await fuera(H);await ve(H,'Crear partida');ok('reglas → inicio',1);
+await H.click('[data-a=reglas]');await sh(H,'reglas');await fuera(H);await ve(H,'Crear partida');ok('reglas → inicio',1);
 await H.click('[data-a="ve:crear"]');await sh(H,'crear');await fuera(H);await ve(H,'Crear partida');ok('ajustes → inicio',1);
 const crea=async()=>{await H.click('[data-a="ve:crear"]');await H.fill('#nombre','Álvaro');if(APP&&await H.getAttribute('[data-a="ex:wifi"]','aria-checked')!=='true')await H.click('[data-a="ex:wifi"]');await H.click('[data-a=crea]');await H.waitForSelector('.qr')};
 const enl=()=>APP?'http://192.168.77.1:8765/w'+new URL(H.url()).hash:H.url();
