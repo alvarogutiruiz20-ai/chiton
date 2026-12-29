@@ -21,7 +21,7 @@ button:disabled{color:#666;border-color:#999;background:#eee;cursor:default}
 :focus-visible{outline:3px solid #1c5fd0;outline-offset:3px}
 .go{background:#111;color:#fff;font-size:19px;min-height:60px;width:100%}
 .ok{background:var(--ok)}
-#app{max-width:560px;margin:auto;padding:0 16px;min-height:100%;display:flex;flex-direction:column}
+body{display:flex;flex-direction:column}#app{width:100%;max-width:560px;margin:0 auto;padding:0 16px;flex:1 0 auto;display:flex;flex-direction:column}
 .hero{padding:14px 0 20px;text-align:center}
 .hero h1{font-size:clamp(54px,17vw,84px);margin-top:2px}.hero p{font-size:17px;line-height:1.3;margin-top:4px}
 .pan{background:#fff;border:3px solid #111;border-radius:24px 18px 28px 16px/18px 28px 16px 24px;padding:18px;margin-bottom:16px}
@@ -140,14 +140,15 @@ dialog[open]{animation:sale .2s ease-out}@keyframes sale{from{transform:translat
 .tapa{margin:auto;display:grid;justify-items:center;text-align:center;gap:8px;width:100%}.tapa svg{width:min(88%,300px)}
 .asi{background:#fff6c9;border:3px solid #111;border-radius:var(--w);padding:12px;margin-top:10px}.asi p{color:var(--ink);margin-bottom:10px}.asi .chips b{font-weight:800}
 .votante{font-size:18px;color:var(--ink);padding-top:12px}#app>.link{align-self:center}
-#net:empty{display:none}#net{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;text-align:center;font-weight:700;padding:10px 14px;z-index:7}
+#net:empty{display:none}#net{flex:none;background:#111;color:#fff;text-align:center;font-weight:700;font-size:14px;line-height:1.3;padding:6px 14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+
+.own em{display:block}</style></head><body>
+<div id="net" role="status"></div>
 <main id="app"></main>
 <div id="toast" role="status"></div>
-<div id="net" role="status"></div>
 <div id="fx" aria-hidden="true"></div>
-<dialog id="dlg"><h2>Esto es una carta</h2><p>Escríbela tal cual. Pon @ donde quieras que salga el nombre de alguien al azar.</p>
+<dialog id="dlg"><h2>Esto es una carta</h2><p>Escríbela tal cual. Pon @ donde quieras que salga el nombre de alguien al azar. Se queda guardada para otras partidas.</p>
 <form id="fd" method="dialog"><input type="text" id="burrada" maxlength="140" autocomplete="off" placeholder="Di 3 cosas que…" aria-label="Texto de la carta">
 <div class="seg" id="kd" role="group"><button type="button" data-t="pregunta" aria-pressed="true">Pregunta</button><button type="button" data-t="dedo" aria-pressed="false">A dedo</button><button type="button" data-t="mimica" aria-pressed="false">Mímica</button></div>
 <button class="go" type="submit">Al mazo</button><button type="button" class="link" id="dx">Cancelar</button></form></dialog>
@@ -218,12 +219,14 @@ function rough(svg,n=7){const rn=()=>{n=(n*16807)%2147483647;return n/2147483647
       let o=`M${q[0].map(v=>v.toFixed(1))}`;for(let i=1;i<m;i++)o+=`Q${q[i].map(v=>v.toFixed(1))} ${((q[i][0]+q[i+1][0])/2).toFixed(1)},${((q[i][1]+q[i+1][1])/2).toFixed(1)}`;return o+`L${q[m].map(v=>v.toFixed(1))}`+(z?"Z":"")};
     if(e.getAttribute("fill")!=="none"&&w){const f=e.cloneNode();f.setAttribute("stroke","none");e.before(f);f.setAttribute("d",src.map(d=>one(d,1)).join(""));e.setAttribute("fill","none");e.setAttribute("d",src.map(d=>one(d,1.5)).join(""))}
     else e.setAttribute("d",src.map(d=>one(d,1.3)).join(""))});return svg.innerHTML}
+// El aviso de conexión va en una tira arriba que empuja la pantalla, sin tapar nada, y solo si el corte dura más de un par de segundos
+let corte="";const aviso=t=>{const x=t&&corte?t:"";corte=t;if($("net").textContent!==x)$("net").textContent=x};
 const F={},SE=[7,1234,98765],lapiz=(x,j)=>{const v=document.createElementNS("http://www.w3.org/2000/svg","svg");v.innerHTML=x;return `<g class="f${j+1}">${rough(v,SE[j])}</g>`},
 version=(k,j)=>F[k+j]??=lapiz(FR[k][1],j),dibuja=k=>SE.map((_,j)=>version(k,j)),fijo=c=>/^(lt|pup)/.test(c);
 const candy=(t,n=3)=>`<svg class="dib" viewBox="0 0 360 ${FR[t][0]}" aria-hidden="true">${n>1?dibuja(t).join(""):version(t,0).replace(' class="f1"',"")}</svg>`,
-portada=()=>F.portada??=`<div class="por" role="img" aria-label="Omg!">${PZ.map(([c,x,y,w,h,d])=>`<div class="${c}" style="left:${x/3.6}%;top:${y/2.96}%;width:${w/3.6}%"><svg viewBox="${x} ${y} ${w} ${h}">${fijo(c)?d:lapiz(d,0)}</svg></div>`).join("")}</div>`;
+portada=()=>F.portada??=`<div class="por" role="img" aria-label="Omg!">${PZ.map(([c,x,y,w,h,d,z6])=>`<div class="${c}" style="left:${x/3.6}%;top:${y/2.96}%;width:${w/3.6}%"><svg viewBox="${x} ${y} ${w} ${h}">${fijo(c)?d:lapiz(d,0)}${z6||""}</svg></div>`).join("")}</div>`;
 // Para arrancar rápido, de la portada solo se dibuja una versión. Las otras dos y las cartas se preparan después, en los ratos libres
-let listo=false;{const ocio=window.requestIdleCallback||(f=>setTimeout(f,60)),tareas=[...PZ.filter(z=>!fijo(z[0])).flatMap(z=>[1,2].map(j=>()=>z[6]=(z[6]||"")+lapiz(z[5],j))),()=>{document.querySelectorAll(".por>div").forEach((e,k)=>{if(PZ[k][6])e.firstChild.insertAdjacentHTML("beforeend",PZ[k][6])});listo=true},...Object.keys(FR).flatMap(k=>SE.map((_,j)=>()=>version(k,j)))],sigue=()=>{tareas.shift()();if(tareas.length)ocio(sigue)};setTimeout(()=>ocio(sigue),350)}
+let listo=false;{const ocio=window.requestIdleCallback||(f=>setTimeout(f,60)),tareas=[...PZ.filter(z=>!fijo(z[0])).flatMap(z=>[1,2].map(j=>()=>z[6]=(z[6]||"")+lapiz(z[5],j))),()=>{document.querySelectorAll(".por>div").forEach((e,k)=>{if(PZ[k][6])e.firstChild.insertAdjacentHTML("beforeend",PZ[k][6])});F.portada=null;listo=true},...Object.keys(FR).flatMap(k=>SE.map((_,j)=>()=>version(k,j)))],sigue=()=>{tareas.shift()();if(tareas.length)ocio(sigue)};setTimeout(()=>ocio(sigue),350)}
 // El trazo tiembla porque se turnan tres versiones de cada dibujo, seis veces por segundo
 {let f=0;setInterval(()=>{if(listo&&!document.hidden&&!quieto.matches)document.body.dataset.f=f=(f+1)%3},160)}
 // ---------- Sonido: todo se fabrica aquí, sin archivos. La música es propia ----------
@@ -463,7 +466,7 @@ app.addEventListener("input",e=>{draft[e.target.id]=e.target.value});
 app.addEventListener("submit",e=>{e.preventDefault();const n=$("name").value.trim();if(!n)return $("name").focus();awake();manda("entra",{n})});
 $("kd").addEventListener("click",e=>{const t=e.target.dataset.t;if(!t)return;kind=t;for(const b of $("kd").children)b.setAttribute("aria-pressed",b.dataset.t===t)});
 $("dx").addEventListener("click",()=>dlg.close());
-$("fd").addEventListener("submit",e=>{const x=$("burrada").value.trim();if(!x){e.preventDefault();return}manda("carta",{t:kind,x});toast(["Al mazo va."])});
+$("fd").addEventListener("submit",e=>{const x=$("burrada").value.trim();if(!x){e.preventDefault();return}manda("carta",{t:kind,x});toast(["Al mazo va. Se queda guardada para otras partidas."])});
 const ds=$("ds");$("sh").textContent="¿Te vas?";$("sp").textContent="La partida sigue sin ti. Puedes volver a entrar con el mismo QR.";$("s1").textContent="Me quedo";$("s2").hidden=true;$("s3").textContent="Salir de la partida";
 $("s1").addEventListener("click",()=>ds.close());$("s3").addEventListener("click",async()=>{ds.close();stop();manda("adios");await new Promise(r=>setTimeout(r,350));habla();await new Promise(r=>setTimeout(r,350));fuera=true;red?.fin();render()});
 // Atrás del navegador: se deja una parada en el historial para que no se lleve la partida por delante
@@ -473,7 +476,7 @@ addEventListener("popstate",()=>{if(!tope)return;tope=false;if(window.atras()){t
 addEventListener("hashchange",()=>{if(location.hash.slice(1)!==sec)location.reload()});
 addEventListener("pointerdown",()=>Son.abre(),true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)Son.duerme();else{Son.abre();awake();habla()}});
-setInterval(()=>{habla();const t=!mira||cerrada||fuera||!kE?"":!red?.on()?"Sin conexión. Buscando señal…":Date.now()-visto>9000?`Se ha perdido el móvil de ${S.jefe}. Que lo desbloquee y abra Omaga!`:"";if($("net").textContent!==t)$("net").textContent=t},2000);
+setInterval(()=>{habla();aviso(!mira||cerrada||fuera||!kE?"":!red?.on()?"Sin conexión. Buscando señal…":Date.now()-visto>9000?`Se ha perdido el móvil de ${S.jefe}. Que lo desbloquee y abra Omaga!`:"")},2000);
 setInterval(()=>{if(cola.length)habla()},700);
 Son.pon("");render();if(mira)abreRed(sec,false,location.pathname==="/w",oye,habla).then(r=>{red=r;habla()});
 window.__t={get S(){return S},Son};
