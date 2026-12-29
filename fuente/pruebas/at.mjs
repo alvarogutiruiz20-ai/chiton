@@ -17,7 +17,7 @@ await crea();await sh(H,'sala');await H.click('[data-a=atras]');await H.waitForS
 await crea();const u=enl(),A=await mk(u),L=await mk(u);await sh(A,'entrar');
 for(const[p,n]of[[A,'Ana'],[L,'Luis']]){await p.fill('#nombre',n);await p.click('[data-a=entra]')}await ve(H,'3 personas');
 // Luis se sale de la sala y vuelve
-await fuera(L);await ve(L,'¿Salir de la partida?');await sh(L,'salir');await fuera(L);ok('atrás cierra la pregunta',!await hay(L,'#dlg .card'));
+await ve(L,'3 personas');await fuera(L);await ve(L,'¿Salir de la partida?');await sh(L,'salir');await fuera(L);ok('atrás cierra la pregunta',!await hay(L,'#dlg .card'));
 await L.click('[data-a=atras]');await L.click('#dlg [data-a=salir]');await ve(L,'Crear partida');await ve(H,'2 personas');ok('invitado sale de la sala',1);
 await L.goto('about:blank');await L.goto(u);await L.fill('#nombre','Luis');await L.click('[data-a=entra]');await ve(H,'3 personas');await H.waitForTimeout(3200);ok('vuelve y no lo echa una despedida vieja',await hay(H,'text=3 personas'));
 await H.click('[data-a="ve:crear"]');await fuera(H);await H.waitForSelector('.qr');ok('ajustes con partida → sala',1);
