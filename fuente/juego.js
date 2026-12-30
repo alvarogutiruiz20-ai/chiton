@@ -60,7 +60,7 @@ Son.mudo=lee("ch_mudo",false);
 const pj=id=>P.pl.find(p=>p.id===id)||{n:"Alguien",id:""},N1=id=>esc(pj(id).n);
 const actua=id=>id===P.a||id===P.a2,nom=()=>pj(P.a).n+(P.a2?" y "+pj(P.a2).n:""),votan=()=>P.pl.filter(p=>p.on&&!actua(p.id));
 const limpia=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,16),elReto=()=>P.sab?P.sab.n:P.reto;
-const son=(...a)=>{if(!document.hidden&&(!P?.x||P.x.sonido))Son.toca(...a)};
+const son=(...a)=>{if(!document.hidden&&(!P?.x||P.x.sonido))requestAnimationFrame(()=>setTimeout(()=>Son.toca(...a)))} // primero se ve y luego suena;
 const cine=()=>(P?.x&&P.f!=="sala"?P.x.cine!==false:O.cine)&&!matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- Mímicas guardadas ----------
@@ -158,8 +158,11 @@ function lanza(d,c){const f=$("#fx"),z=Math.random(),x=P&&P.f==="actua"&&actua(y
 const tira=o=>{lanza(o?PLAF:ROSA,o?"to":"ro");son(o?"tomate":"aplauso");if(o&&cine()&&P&&actua(yo))setTimeout(()=>$("#app").animate([{translate:"0"},{translate:"-7px 3px"},{translate:"6px -2px"},{translate:"-3px 1px"},{translate:"0"}],260),130)};
 const pon=(h,ms)=>{if(!cine())return;const f=$("#fx2");f.insertAdjacentHTML("beforeend",h);const e=f.lastElementChild;setTimeout(()=>e.remove(),ms)};
 // Papelillos de colores que caen girando
-function papelillos(n){if(!cine())return;const f=$("#fx2");for(let i=0;i<n&&f.childElementCount<110;i++){const e=document.createElement("i"),x=Math.random()*100,d=1900+Math.random()*1900,g=Math.random()*720-360;e.className="pap";e.style.cssText=`left:${x}%;background:${["#a3182a","#c8a766","#f4ecdc","#d0344a","#8d8271"][i%5]};width:${6+Math.random()*7}px;height:${10+Math.random()*12}px`;f.append(e);
+function papelillos(n){if(!cine())return;if(ligera)n=n>>1;const f=$("#fx2");for(let i=0;i<n&&f.childElementCount<110;i++){const e=document.createElement("i"),x=Math.random()*100,d=1900+Math.random()*1900,g=Math.random()*720-360;e.className="pap";e.style.cssText=`left:${x}%;background:${["#a3182a","#c8a766","#f4ecdc","#d0344a","#8d8271"][i%5]};width:${6+Math.random()*7}px;height:${10+Math.random()*12}px`;f.append(e);
  e.animate([{transform:`translateY(-6vh) rotate(0) rotateX(0)`,opacity:1},{opacity:1,offset:.8},{transform:`translate(${Math.random()*24-12}vw,104vh) rotate(${g}deg) rotateX(${g*3}deg)`,opacity:.2}],{duration:d,delay:Math.random()*600,fill:"both",easing:"cubic-bezier(.3,.2,.7,1)"}).onfinish=()=>e.remove()}}
+/* Si este móvil va a menos de 40 imágenes por segundo, se aligera solo y se acuerda para la próxima vez. */
+let ligera=lee("ch_lig",0)>Date.now()-30*864e5,vigila=10,flojo=0,mirando=false;
+function mira(){if(ligera||mirando||vigila<1||!cine()||document.hidden)return;mirando=true;vigila--;let n=0,t0=0;setTimeout(()=>requestAnimationFrame(function f(t){t0||=t;n++;if(document.hidden){mirando=false;return}if(t-t0<1100)return requestAnimationFrame(f);mirando=false;const fps=(n-1)/(t-t0)*1000;flojo=fps<40?flojo+1:0;if(flojo>1){ligera=true;guarda("ch_lig",Date.now());document.body.classList.add("ligera")}else if(flojo)mira()}),500)}
 const claquetazo=()=>pon(`<div class="clap"><u></u><u></u></div>`,800),destello=()=>pon(`<div class="destello"></div>`,700);
 function efectos(){const a=ya,re=P?.re||{};if(!P){ya=null;return}ya={f:P.f,t:P.t,n:P.pl.length,pts:P.f==="nota"?a?.pts||{}:Object.fromEntries(P.pl.map(p=>[p.id,p.pts||0])),sab:P.sab?.de,b:P.bets?.length||0,re:JSON.parse(JSON.stringify(re))};if(!a)return;
  if(a.t===P.t)for(const i in re)if(i!==yo)for(const k of[0,1]){const d=Math.min(6,re[i][k]-(a.re[i]?.[k]||0));for(let j=0;j<d;j++)setTimeout(()=>tira(!k),j*90)}
@@ -313,10 +316,10 @@ function ajusta(){for(const[q,l,min]of[[".tit",2,26],[".claq span:last-child",2,
 document.fonts?.ready.then(ajusta);addEventListener("resize",ajusta);
 function pinta(){if((v==="reglas"||v==="extras")&&P&&(echado||P.f!=="sala"))v="sala"; // ha empezado la partida mientras leía
  arma();efectos();if(P&&P.f!=="lista"&&P.f!=="actua")abreSab=false;
- const[c,...h]=V[v](),vuelta=v==="inicio"||v==="sala"&&P?.f==="cerrada"?"":v!=="sala"||!P||echado||!dentro()?"Atrás":P.f==="fin"||!host?"Salir de la partida":"Cancelar la partida",x=c+vuelta+Son.mudo+h.join(""),a=$("#app");document.body.className=(v==="sala"&&P&&(P.f==="lista"||P.f==="sala")?"rojo":"")+(cine()?" cine":"")+(v==="sala"&&P?.f==="actua"&&document.body.classList.contains("prisa")?" prisa":"");const tema=document.body.classList.contains("rojo")?"#4f0a14":"#0d0b0a",mt=$("meta[name=theme-color]");if(mt.content!==tema)mt.content=tema;
+ const[c,...h]=V[v](),vuelta=v==="inicio"||v==="sala"&&P?.f==="cerrada"?"":v!=="sala"||!P||echado||!dentro()?"Atrás":P.f==="fin"||!host?"Salir de la partida":"Cancelar la partida",x=c+vuelta+Son.mudo+h.join(""),a=$("#app");document.body.className=(v==="sala"&&P&&(P.f==="lista"||P.f==="sala")?"rojo":"")+(cine()?" cine":"")+(ligera?" ligera":"")+(v==="sala"&&P?.f==="actua"&&document.body.classList.contains("prisa")?" prisa":"");const tema=document.body.classList.contains("rojo")?"#4f0a14":"#0d0b0a",mt=$("meta[name=theme-color]");if(mt.content!==tema)mt.content=tema;
  if(x!==ant){const clave=v+(P?.f||"")+(P?.t||"")+(v==="reglas"?paso:""),t=document.createElement("template");ant=x;t.innerHTML=mudo()+(vuelta?`<button id="vuelta" data-a="atras"><i aria-hidden="true"></i>${vuelta}</button>`:"")+h.join("");
   if(clave===pinta.k)parchea(a,t.content);
-  else{pinta.k=clave;desde=Date.now();a.className=c+" nuevo f-"+(v==="sala"?P?.f:v);a.replaceChildren(t.content);scrollTo(0,0);if(v==="sala"&&P?.f==="nota")mueveTabla()}
+  else{pinta.k=clave;desde=Date.now();a.className=c+" nuevo f-"+(v==="sala"?P?.f:v);a.replaceChildren(t.content);scrollTo(0,0);mira();if(v==="sala"&&P?.f==="nota")mueveTabla()}
   seg=-1;ajusta();if($("#barra")&&!$("#barra").dataset.ok){$("#barra").dataset.ok=1;$("#barra").value=nb;barra()}}
  if(P&&$("#cnt"))$("#cnt").textContent=`Han votado ${Object.keys(P.v).length} de ${votan().length}.`;
  if(P&&$("#pub")){const s=i=>Object.values(P.re||{}).reduce((a,x)=>a+x[i],0),o=s(0),ap=s(1),e=$("#pub");e.hidden=!(o+ap);e.textContent=`El público: ${ap} ${ap===1?"aplauso":"aplausos"} y ${o} ${o===1?"tomate":"tomates"}.`}}
@@ -354,14 +357,17 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")cierraDlg();if(v==="
 function suelta(o){const n=net;net=null;sec="";sesion("");if(!n)return;if(!o)return n.fin();
  for(const t of[0,500,1500,3000,5000])setTimeout(()=>n.di(o),t);setTimeout(()=>n.fin(),5500)}
 const sesion=x=>{try{return x==null?sessionStorage.getItem("ch_d"):sessionStorage.setItem("ch_d",x)}catch{}};
-// Las librerías van al final de la página para que se pinte antes: aquí se espera a que hayan llegado
+/* Lo pesado se prepara a ratos sueltos cuando la portada ya se ha abierto: librerías, letras y sonido. Si hace falta antes, se trae en el momento. */
 const libre=new Promise(r=>document.readyState==="loading"?addEventListener("DOMContentLoaded",r,{once:true}):r());
+const trae=k=>{const e=$("#l-"+k);if(!e)return;const c=document.createElement("script");c.textContent=e.textContent;e.remove();document.head.append(c)};
+libre.then(()=>setTimeout(()=>{const l=[()=>{for(const f of["500 20px Bodo","italic 500 20px Bodo","400 18px Jo","400 20px Lime"])document.fonts?.load(f).catch(()=>{})},...Son.prepara(),()=>{try{Son.x??=new AudioContext;Son.sal()}catch{}},()=>trae("qr"),()=>trae("red")],rato=window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:1500}):f=>setTimeout(f,60);rato(function f(){l.shift()();if(l.length)rato(f)})},1900));
 let vez=0;
 async function conecta(){net?.fin();net=null;const s=sec,n=++vez;
- if(!host||P?.pl.length){v="sala";pinta()} // que se vea algo mientras
- await libre;if(n!==vez||sec!==s)return;
+ v="sala";if(host&&!P.pl.length)habla();else pinta(); // la pantalla cambia ya, y se conecta mientras
+ history.replaceState(history.state,"","#"+sec);
+ await libre;await new Promise(r=>setTimeout(r,30));if(n!==vez||sec!==s)return;trae("qr");trae("red");
  const x=await red(s,host,m=>{if(sec===s&&n===vez)(host?recibe:oye)(m)});if(n!==vez||sec!==s)return x.fin(); // ha vuelto atrás mientras conectaba
- net=x;history.replaceState(history.state,"","#"+sec);if(!host)sesion(sec);v="sala";despierta();habla();ant="";pinta()}
+ net=x;if(!host)sesion(sec);v="sala";despierta();habla();ant="";pinta()}
 // Al recuperar internet las conexiones viejas están muertas aunque no lo parezcan: se hacen nuevas
 addEventListener("online",async()=>{if(!sec||!net||porWifi())return;const s=sec,n=vez,x=await red(s,host,m=>{if(sec===s&&n===vez)(host?recibe:oye)(m)});if(n!==vez||sec!==s||!net)return x.fin();net.fin();net=x;visto=Date.now();habla()});
 const nombre=()=>{M.n=limpia(M.n);if(!M.n){$("#nombre").focus();return false}guarda("ch_n",M.n);return true};
@@ -413,7 +419,7 @@ document.addEventListener("pointerdown",e=>{Son.abre();x0=e.clientX;arrastra=fal
 document.addEventListener("pointerup",e=>{const d=e.clientX-x0;if(v==="reglas"&&Math.abs(d)>50){arrastra=true;A.pasa(d<0?1:-1);setTimeout(()=>arrastra=false,60)}}); // deslizando también se pasa, y se vuelve a la anterior
 document.addEventListener("click",e=>{Son.abre();const b=e.target.closest("[data-a]");if(!b){if(v==="reglas"&&$("#dlg").hidden)return arrastra?0:A.pasa();if(v==="sala"&&!echado&&P?.f==="lista"&&P.a===yo&&$("#dlg").hidden)A.go();return} // a quien le toca le vale tocar en cualquier sitio
  const[f,...x]=b.dataset.a.split(":");if(!["tira","vota","go","stop","pasa"].includes(f))son("toque");A[f](...x)});
-{const c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=130;const d=g.createImageData(130,130);for(let i=0;i<d.data.length;i+=4){const k=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=k;d.data[i+3]=Math.random()*150}g.putImageData(d,0,0);$("#grano").style.backgroundImage=`url(${c.toDataURL()})`}
+setTimeout(()=>{const c=document.createElement("canvas"),g=c.getContext("2d");c.width=c.height=130;const d=g.createImageData(130,130);for(let i=0;i<d.data.length;i+=4){const k=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=k;d.data[i+3]=Math.random()*150}g.putImageData(d,0,0);$("#grano").style.backgroundImage=`url(${c.toDataURL()})`},250);
 {const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)){if(lee("ch_h")?.sec===h)A.sigue();else{sec=h;v="entrar";if(M.n&&sesion()===h)conecta();else pinta()}}else pinta()}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)&&h!==sec)location.reload()});
 }

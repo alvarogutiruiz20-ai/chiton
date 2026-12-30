@@ -65,7 +65,7 @@ input::placeholder{color:#a3978a}
 .claq{border:1px solid var(--i);background:var(--n);margin-top:12px}
 .claq u{display:block;height:20px;margin:-1px;background:repeating-linear-gradient(115deg,var(--i) 0 22px,var(--n) 22px 44px);border:1px solid var(--i);transform-origin:0 100%;animation:claq .5s .15s both cubic-bezier(.5,0,.9,.5)}
 @keyframes claq{0%{transform:rotate(-9deg)}100%{transform:none}}
-.mia{cursor:pointer}.mia .claq{margin-top:50px}.mia .claq u{transform:rotate(-8deg);animation:claqAbre 1.8s infinite alternate ease-in-out}
+.mia{cursor:pointer}.mia .claq{margin-top:50px}.mia .claq u{transform:rotate(-8deg);will-change:transform;animation:claqAbre 1.8s infinite alternate ease-in-out}
 @keyframes claqAbre{0%{transform:rotate(-6deg)}100%{transform:rotate(-9deg)}}
 #pista{animation:pista .6s 3s backwards}@keyframes pista{0%{opacity:0}}
 .claq div{display:grid;grid-template-columns:auto auto 1fr}
@@ -161,6 +161,8 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 @keyframes luz{0%,100%{opacity:0}31%{opacity:.05}33%{opacity:0}62%{opacity:.08}63%{opacity:0}65%{opacity:.04}67%{opacity:0}}
 @keyframes late{0%,100%{opacity:.55}20%{opacity:1}}
 .qr{position:relative;z-index:7}
+/* Móvil que va justo: se nota en los primeros segundos y se quedan quietos los adornos que más cuestan */
+.ligera #grano,.ligera .cur,.ligera .cp,.ligera .pup,.ligera .brillo{animation:none!important}.ligera #luz,.ligera #peli i{display:none}
 /* Cómo se juega */
 .toca{cursor:pointer;touch-action:pan-y}
 .lam{flex:1 1 0;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px;pointer-events:none;width:100%;max-width:400px;margin:0 auto}
@@ -199,13 +201,13 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 .cine .f-actua .lead{animation:gira .5s both}@keyframes gira{0%{transform:scale(1.5);opacity:0}}
 .cine.prisa .lead b{animation:pum 1s infinite}@keyframes pum{0%{transform:scale(1.22)}30%{transform:none}}
 /* Telón */
-.cur{transform-origin:0 0}
+.cur{transform-origin:0 0;will-change:transform}
 .cine .nuevo .cur{animation:abre 1.5s both cubic-bezier(.6,0,.2,1),mece 7s 1.5s infinite ease-in-out}.cine .nuevo .cur.d{animation:abred 1.5s both cubic-bezier(.6,0,.2,1),meced 8s 1.5s infinite ease-in-out}
 .cur.d{transform-origin:50% 0}
 @keyframes abre{0%{transform:scaleX(7)}100%{transform:none}}@keyframes abred{0%{transform:translateX(-300%) scaleX(-7)}100%{transform:scaleX(-1)}}
-@keyframes mece{0%,100%{transform:none}50%{transform:scaleX(1.05) skewX(-.35deg)}}@keyframes meced{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1.05) skewX(-.35deg)}}
+@keyframes mece{0%,100%{transform:none}50%{transform:scaleX(1.05)}}@keyframes meced{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1.05)}}
 .cine .cover h1{animation:neon 6s 1s infinite}
-@keyframes neon{0%,100%{text-shadow:0 0 26px #c8a76680}46%{text-shadow:0 0 26px #c8a76680;opacity:1}47%{text-shadow:none;opacity:.7}49%{text-shadow:0 0 30px #c8a766a0;opacity:1}50%{opacity:.75}52%{opacity:1;text-shadow:0 0 26px #c8a76680}}
+@keyframes neon{0%,46%,49%,52%,100%{opacity:1}47%{opacity:.7}50%{opacity:.75}}.cine .cover h1{text-shadow:0 0 26px #c8a76680}
 /* El crítico está vivo: mira, parpadea y chista */
 .parp{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0)}
 .cine .parp{animation:parp 4.6s infinite}@keyframes parp{0%,93%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
@@ -251,6 +253,7 @@ button{transition:transform .12s,background-color .18s,color .18s,border-color .
 <script>%%DIBUJOS%%</script>
 <script>%%SONIDO%%</script>
 <script>%%JUEGO%%</script>
-<script>%%MQTT%%</script>
-<script>%%QR%%</script>
+<script>/* aquí ya se puede pintar la portada */</script>
+<script type="text/plain" id="l-red">%%MQTT%%</script>
+<script type="text/plain" id="l-qr">%%QR%%</script>
 </body></html>

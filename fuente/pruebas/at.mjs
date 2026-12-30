@@ -13,7 +13,7 @@ await H.click('[data-a=reglas]');await sh(H,'reglas');await fuera(H);await ve(H,
 await H.click('[data-a="ve:crear"]');await sh(H,'crear');await fuera(H);await ve(H,'Crear partida');ok('ajustes → inicio',1);
 const crea=async()=>{await H.click('[data-a="ve:crear"]');await H.fill('#nombre','Álvaro');if(APP&&await H.getAttribute('[data-a="ex:wifi"]','aria-checked')!=='true')await H.click('[data-a="ex:wifi"]');await H.click('[data-a=crea]');await H.waitForSelector('.qr')};
 const enl=()=>APP?'http://192.168.77.1:8765/w'+new URL(H.url()).hash:H.url();
-await crea();await sh(H,'sala');await H.click('[data-a=atras]');await H.waitForSelector('[data-a=crea]');ok('sala sin nadie → ajustes',!H.url().includes('#'));await fuera(H);await ve(H,'Crear partida');ok('no queda partida guardada',!await hay(H,'[data-a=sigue]'));
+await crea();await sh(H,'sala');await H.click('[data-a=atras]');await H.waitForSelector('[data-a=crea]');await H.waitForTimeout(60);ok('sala sin nadie → ajustes',!H.url().includes('#'));await fuera(H);await ve(H,'Crear partida');ok('no queda partida guardada',!await hay(H,'[data-a=sigue]'));
 await crea();const u=enl(),A=await mk(u),L=await mk(u);await sh(A,'entrar');
 for(const[p,n]of[[A,'Ana'],[L,'Luis']]){await p.fill('#nombre',n);await p.click('[data-a=entra]')}await ve(H,'3 personas');
 // Luis se sale de la sala y vuelve

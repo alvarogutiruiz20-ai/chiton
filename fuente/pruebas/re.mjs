@@ -7,7 +7,7 @@ const entra=async(u,n,ini)=>{const p=await mk(u,ini);await p.fill('#nombre',n);a
 const H=await mk(U);await H.click('[data-a="ve:crear"]');await H.fill('#nombre','Álvaro');await H.click('[data-a=crea]');await H.waitForSelector('.qr svg');const u=H.url();
 // volver mientras conecta
 const A=await entra(u,'Ana',lento);await ve(A,'Entrando');await A.click('#vuelta');ok('volver mientras conecta va al inicio',await fase(A)==='inicio');await A.waitForTimeout(2600);ok('y no te mete después',await fase(A)==='inicio'&&!A.url().includes('#')&&await H.locator('text=1 persona').count());
-const C=await mk(U,lento);await C.click('[data-a="ve:crear"]');await C.fill('#nombre','C');await C.click('[data-a=crea]');await C.click('#vuelta');await C.waitForTimeout(2600);ok('creando, lo mismo',await fase(C)==='inicio');await C.click('[data-a="ve:crear"]');await C.click('[data-a=crea]');await C.waitForSelector('.qr svg');ok('y luego se puede crear',1);
+const C=await mk(U,lento);await C.click('[data-a="ve:crear"]');await C.fill('#nombre','C');await C.click('[data-a=crea]');await C.click('#vuelta');await C.waitForTimeout(2600);ok('creando, vuelve a los ajustes',await fase(C)==='crear');await C.click('[data-a=crea]');await C.waitForSelector('.qr svg');ok('y luego se puede crear',1);
 // recargar a mitad
 const L=await entra(u,'Luis'),M=await entra(u,'Marta');await ve(H,'3 personas');await H.click('[data-a=empieza]');await H.waitForTimeout(900);await H.click('[data-a=go]');await L.waitForSelector('.lead');const w=await H.innerText('.w');
 await L.reload();await L.waitForSelector('.lead');ok('invitado recarga y sigue en la partida',await fase(L)==='actua');

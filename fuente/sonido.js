@@ -4,12 +4,15 @@
 const Son={x:null,mudo:false,
 abre(){try{if(navigator.audioSession)navigator.audioSession.type="playback";this.x??=new AudioContext;if(this.x.state!=="running")this.x.resume()}catch{}},
 get va(){return this.x&&this.x.state==="running"&&!this.mudo},
+// El eco y el ruido se calculan a ratos sueltos nada más abrir: hacerlo con el primer toque lo dejaba enganchado
+ech:[new Float32Array(52800),new Float32Array(52800)],rui:new Float32Array(48000),N:52800,hechos:new Set,
+prepara(){const una=(k,f)=>()=>{if(!this.hechos.has(k)){this.hechos.add(k);f()}};return[...[0,1].flatMap(k=>[0,1,2].map(j=>una(k+"e"+j,()=>{const m=this.N/3;for(let i=j*m;i<(j+1)*m;i++)this.ech[k][i]=(Math.random()*2-1)*(1-i/this.N)**3.4}))),una("r",()=>{for(let i=0;i<48000;i++)this.rui[i]=Math.random()*2-1})]},
 // Todo pasa por aquí: un compresor y un poco de eco de sala de cine
-sal(){if(!this.o){const x=this.x,c=x.createDynamicsCompressor(),e=x.createConvolver(),g=x.createGain(),n=x.sampleRate*1.1|0,b=x.createBuffer(2,n,x.sampleRate);for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3.4}
+sal(){if(!this.o){const x=this.x,c=x.createDynamicsCompressor(),e=x.createConvolver(),g=x.createGain(),b=x.createBuffer(2,this.N,x.sampleRate);this.prepara().forEach(f=>f());for(const k of[0,1])b.getChannelData(k).set(this.ech[k]);
  e.buffer=b;g.gain.value=.16;this.o=x.createGain();this.o.connect(c);this.o.connect(e).connect(g).connect(c);c.connect(x.destination)}return this.o},
 t(f,en,d,{tipo="triangle",v=.2,a=.005,hasta,filtro}={}){const x=this.x,t=x.currentTime+en,o=x.createOscillator(),g=x.createGain();o.type=tipo;o.frequency.setValueAtTime(f,t);if(hasta)o.frequency.exponentialRampToValueAtTime(hasta,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);let n=o;if(filtro){const b=x.createBiquadFilter();b.type="lowpass";b.frequency.value=filtro;o.connect(b);n=b}n.connect(g).connect(this.sal());o.start(t);o.stop(t+d+.02);return o},
-r(en,d,{f=1000,q=.8,v=.3,tipo="bandpass"}={}){const x=this.x,t=x.currentTime+en;if(!this.b){this.b=x.createBuffer(1,x.sampleRate,x.sampleRate);const c=this.b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+r(en,d,{f=1000,q=.8,v=.3,tipo="bandpass"}={}){const x=this.x,t=x.currentTime+en;if(!this.b){this.prepara().at(-1)();this.b=x.createBuffer(1,48000,x.sampleRate);this.b.getChannelData(0).set(this.rui)}
  const s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=this.b;b.type=tipo;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b).connect(g).connect(this.sal());s.loop=true;s.start(t,Math.random()*.5);s.stop(t+d+.02)},
 toca(n,...a){if(!this.va)return;try{this[n](...a)}catch{}},
 claqueta(){this.r(0,.09,{f:2400,v:.9});this.r(0,.05,{f:700,v:.8});for(let i=0;i<14;i++)this.r(.25+i*.06,.025,{f:3200,v:.07})},
