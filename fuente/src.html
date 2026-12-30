@@ -126,8 +126,8 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 #net{position:sticky;top:max(8px,env(safe-area-inset-top));width:calc(100% - 24px);max-width:516px;margin:max(8px,env(safe-area-inset-top)) auto 0;background:var(--i);color:var(--n);padding:12px 16px;z-index:9;font-weight:500}
 #net:empty{display:none}
 #vuelta{align-self:flex-start;display:flex;align-items:center;gap:10px;width:auto;min-height:44px;margin:-8px 0 -10px -4px;padding:0 10px 0 4px;border:0;background:none;color:var(--i);font-size:16px;font-weight:500;z-index:3}
-.f-reglas #vuelta,.f-crear #vuelta{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5}.f-reglas #mudo,.f-crear #mudo{z-index:6}
-.f-reglas #vuelta::before,.f-crear #vuelta::before{content:"";position:absolute;left:-16px;top:-60px;bottom:-14px;width:min(100vw,540px);z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 82%,transparent)}
+.f-reglas #vuelta,.f-crear #vuelta,.f-extras #vuelta{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5}.f-reglas #mudo,.f-crear #mudo,.f-extras #mudo{z-index:6}
+.f-reglas #vuelta::before,.f-crear #vuelta::before,.f-extras #vuelta::before{content:"";position:absolute;left:-16px;top:-60px;bottom:-14px;width:min(100vw,540px);z-index:-1;pointer-events:none;background:linear-gradient(var(--bg) 82%,transparent)}
 #vuelta i{width:10px;height:10px;border:solid;border-width:0 0 2px 2px;transform:rotate(45deg);margin-left:4px}
 .cover #vuelta,.finc #vuelta{position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));margin:0;padding:0 14px 0 10px;background:var(--n)}
 #dlg{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#0d0b0ad9}#dlg[hidden]{display:none}
@@ -162,7 +162,7 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 @keyframes late{0%,100%{opacity:.55}20%{opacity:1}}
 .qr{position:relative;z-index:7}
 /* Cómo se juega */
-.toca{cursor:pointer;touch-action:pan-y}.acto{font:italic 500 18px/1.2 Bodo,serif;color:var(--o);margin:2px 0 -4px}
+.toca{cursor:pointer;touch-action:pan-y}
 .lam{flex:1 1 0;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:12px;pointer-events:none;width:100%;max-width:400px;margin:0 auto}
 .lam .rot{flex:none;min-height:0;padding:18px}.lam .face{width:min(56%,24vh);margin:0 auto}.lam .fig{width:min(54%,24vh)}.lam .lead{width:min(50%,22vh)}.lam .lead b{font-size:min(20vw,10vh,90px)}.lam .mia .claq{margin-top:34px}
 .lam>svg{flex:0 1 auto;min-height:0}
@@ -177,6 +177,11 @@ form.f{display:flex;gap:8px;margin-top:12px}form.f button{flex:none}
 #pasa{margin:-6px auto -8px;color:var(--i);animation:pista .5s 1.2s backwards}
 @media(max-height:640px){.lam{gap:8px;min-height:170px}.lam .rot{padding:12px}.expl{min-height:0;font-size:17px;line-height:1.35}.lam .reto{padding:8px 13px}.lam .reto b{font-size:18px}.lam .pl li{padding:4px 0}.toca .tit{font-size:28px}}
 @media(min-width:760px) and (max-height:979px){.lam{gap:6px}.lam>svg{max-height:16vh}.lam .pl li{padding:4px 0}.lam .reto{padding:8px 13px}}
+.desp{padding:6px 20px}.des+.des{border-top:1px solid #3a322b}.des>button{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;border:0;padding:6px 0;text-align:left;font-size:19px;font-weight:600}.des>button span{flex:1}
+.des>button i{width:10px;height:10px;border:solid var(--o);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-5px 6px 0 0;transition:transform .2s}.des>button[aria-expanded=true] i{transform:rotate(225deg);margin-top:5px}
+.des .lam{flex:none;min-height:0;padding:6px 0 4px}.des .lam>svg,.des .lam .lead{max-height:none;width:min(48%,150px)}.des .duo .fig{width:min(46%,150px)}.des .lam .duc{width:96px}.des>p{padding:6px 0 16px}
+.des .lead b{font-size:54px}.nota2{color:var(--s);font-size:16px}
+.end.pega .guardo:not(:disabled){position:sticky;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 72px);z-index:5;background:var(--r);box-shadow:0 -8px 16px 2px var(--bg)}.end.pega .guardo:last-child:not(:disabled){bottom:max(14px,env(safe-area-inset-bottom))}.guardo:disabled{opacity:.6}
 /* Entradas: solo la primera vez que sale cada pantalla */
 .nuevo{animation:funde .28s backwards}@keyframes funde{0%{opacity:0}}
 .cine .nuevo.f-lista,.cine .nuevo.f-nota,.cine .nuevo.f-sala,.cine .nuevo.f-cerrada{animation:iris .75s backwards cubic-bezier(.5,0,.4,1)}
