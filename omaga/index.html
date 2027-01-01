@@ -184,7 +184,8 @@ dialog[open]{animation:sale .2s ease-out}@keyframes sale{from{transform:translat
 .ficha{margin-top:0!important}.ficha summary{gap:12px;font-size:18px;min-height:50px}.ficha summary i{width:20px;height:20px;border:3px solid #111;border-radius:7px 5px 8px 4px;background:var(--c,#fff6d6);flex:none}
 .ayuda .ficha .lam{border:4px solid #111;border-radius:var(--w);margin:4px 0 10px;gap:12px;padding:14px 10px}.ayuda .ficha .lam>.dib{width:min(60%,190px);max-height:none}.ayuda .ficha>p{font-size:17px;line-height:1.32;color:var(--ink);margin:0 0 16px;text-wrap:pretty}.end:has([data-a=guarda]){grid-template-columns:1fr 1fr}.end:has([data-a=guarda]) .go{font-size:17px;padding:6px 8px}.end [data-a=salir]{grid-column:1/-1}.end [data-a=guarda]{font-size:17px;line-height:1.15;padding:6px 8px}
 .ficha .mod li{font-size:15px;padding:8px 11px;gap:8px}.ficha .mod b{flex:0 1 auto}.ficha .mod li:nth-child(-n+3) span{white-space:nowrap}
-</style></head><body>
+
+.tg.deta span{display:grid;line-height:1.2}.tg small{font-size:14px;font-weight:600;color:var(--soft)}#kd [hidden],#kd[hidden]{display:none}</style></head><body>
 <div id="net" role="status"></div>
 <main id="app"></main>
 <div id="toast" role="status"></div>
@@ -374,6 +375,8 @@ function run(sec,end,ya=0){stop();t0=performance.now()-ya*1000;let ls=Math.ceil(
 
 // ---------- Piezas de las pantallas ----------
 // Pinta la pantalla conservando la portada, las cartas y los paneles que no han cambiado: así no se reinician sus animaciones
+// Al escribir una carta solo se ofrecen los tipos que están puestos
+const cualesKd=()=>{let n=0;for(const b of $("kd").children){const no=b.dataset.t!=="pregunta"&&S.tp&&!S.tp[b.dataset.t];b.hidden=no;if(no&&b.dataset.t===kind)$("kd").firstElementChild.click();if(!no)n++}$("kd").hidden=n<2};
 let pintado=[],desde=0,cual="",donde="";function pinta(h){
   // Al cambiar de pantalla (menú, partida, final, entrar), un fundido corto
   const d=(paso>=0)+S.scr+(MANDO?S.m?.[yo]||"":"");if(donde&&donde!==d&&!quieto.matches)app.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease-out"});donde=d;
@@ -487,31 +490,34 @@ const ap=(t,x,c="",e="span")=>`<${e} class="ap ${c}" style="--t:${t}s">${x}</${e
 nb=(n,s="",c="",t=0)=>ap(t,`${n}${s?`<small>${s}</small>`:""}`,"nb "+c),fila=(...x)=>`<div class="fila">${x.join("")}</div>`,
 si='<svg viewBox="0 0 48 48"><path d="M9 26L20 37L40 12"/></svg>',nop='<svg viewBox="0 0 48 48"><path d="M12 12L36 36M36 12L12 36"/></svg>',
 vid=(...l)=>`<em class="vd">${l.map(t=>`<i${t?` class="va" style="--t:${t}s"`:""}></i>`).join("")}</em>`,
-varios=()=>MANDO||!!S.multi,sg=()=>S.sec||8,mt=()=>S.goal||7,vi=()=>S.vid||2,
+varios=()=>MANDO||!!S.multi,sg=()=>S.sec||8,mt=()=>S.goal||7,vi=()=>S.vid??2,pv=(a,b)=>vi()?a:b,
+
 // [color, dibujo, ejemplo, título, explicación]
-PASOS=[
+PASO=[
 ["pregunta","pregunta",()=>ej("Di 3 cosas que hay en una nevera"),"Lo primero que salga",()=>`Por turnos, te sale una pregunta y tienes ${sg()} segundos. No lo pienses: suéltalo.`],
 ["omg","",()=>fila(nb("Ana","lee","",.1),nb("Luis","responde","on",.7),nb("Marta","va después","",1.3))+ap(2,ej("Luis, di 3 cosas que…"),"cita","div"),"Lee el de antes",()=>varios()?"Te la lee quien está sentado justo antes que tú. En tu móvil sale tapada hasta que corre el reloj.":"Te la lee quien está sentado justo antes que tú, y toca la pantalla para poner el reloj."],
-["pregunta","",()=>'<div class="cae"></div>'+ej("Di 3 cosas que hay en una nevera")+fila(bo(.7,"¡Leche!"),bo(1.5,"¡Huevos!"),bo(2.4,"¡Un calcetín!"))+fila(ap(3.4,nop,"mr no"),ap(3.7,si+"+1","mr")),"¿Vale o no vale?",()=>`${varios()?"Lo votáis los demás en vuestro móvil":"Lo decide la mesa"}. Si vale, un punto. Si no, una vida menos.`],
+["pregunta","",()=>'<div class="cae"></div>'+ej("Di 3 cosas que hay en una nevera")+fila(bo(.7,"¡Leche!"),bo(1.5,"¡Huevos!"),bo(2.4,"¡Un calcetín!"))+fila(ap(3.4,nop,"mr no"),ap(3.7,si+"+1","mr")),"¿Vale o no vale?",()=>`${varios()?"Lo votáis los demás en vuestro móvil":"Lo decide la mesa"}. Si vale, un punto. Si no, ${pv("una vida menos","no sumas nada")}.`],
 ["marron","",()=>fila(nb("Luis",vid(.7,1.5)))+ap(2.3,"¡Sin vidas!","bo")+ap(3,vaso+"<b>Luis bebe un trago</b>","paga","div")+ap(4,"Mejor una prueba","bo ch"),"Vidas y castigos",()=>`Cada uno tiene ${vi()} ${vi()>1?"vidas":"vida"}. Si te quedas sin ellas, pagas con un trago o una prueba y vuelves a empezar.`],
 ["dedo","omaga",()=>fila(nb("Marta",mt()+" puntos","on",.4),nb("Ana",mt()-2+"","",.9),nb("Luis","1","",1.4)),"Quién gana",()=>`El primero que llega a ${mt()} puntos. Ya está, eso es todo.`]],
+// Solo se explica lo que está puesto en los ajustes: sin vidas no sale el paso de las vidas, ni las cartas que estén quitadas
+PS=()=>PASO.filter(p=>vi()||p[3]!=="Vidas y castigos"),esp=()=>MAS.slice(0,6).filter(p=>!S.tp||S.tp[p[1]]),
 // Lo que no hace falta para empezar: cada cosa en su desplegable
 MAS=[
-["duelo","duelo",()=>ej("Cosas que llevan queso")+`<div class="chat">${bo(.6,"Pizza")+bo(1.3,"Lasaña","de")+bo(2,"Croquetas")+bo(2.8,"¡Pizza!","de mal")}</div>`,"Duelo",()=>"Una cosa cada uno, por turnos y con 5 segundos. Al decirla, toca la pantalla. Quien repite o se queda en blanco pierde una vida, y el otro suma un punto."],
-["mimica","mimica",()=>ej("Un pingüino con prisa")+fila(bo(.8,"¿Un pato?"),bo(1.6,"¿Mi jefe?"),bo(2.4,"¡Un pingüino!","bien")),"Mímica",()=>`Tienes 40 segundos, sin hablar ni hacer ruidos. ${varios()?"La mímica solo sale en tu móvil.":"Que no vea nadie más la pantalla."} Si la adivinan, un punto. Si no, una vida menos.`],
+["duelo","duelo",()=>ej("Cosas que llevan queso")+`<div class="chat">${bo(.6,"Pizza")+bo(1.3,"Lasaña","de")+bo(2,"Croquetas")+bo(2.8,"¡Pizza!","de mal")}</div>`,"Duelo",()=>`Una cosa cada uno, por turnos y con 5 segundos. Al decirla, toca la pantalla. Si uno repite o se queda en blanco, ${pv("pierde una vida y ","")}el otro suma un punto.`],
+["mimica","mimica",()=>ej("Un pingüino con prisa")+fila(bo(.8,"¿Un pato?"),bo(1.6,"¿Mi jefe?"),bo(2.4,"¡Un pingüino!","bien")),"Mímica",()=>`Tienes 40 segundos, sin hablar ni hacer ruidos. ${varios()?"La mímica solo sale en tu móvil.":"Que no vea nadie más la pantalla."} Si la adivinan, un punto. Si no, ${pv("una vida menos","nada")}.`],
 ["dedo","dedo",()=>ej("¿Quién se perdería en su propia calle?")+fila(nb("Ana","1 dedo","",.7),nb("Luis","3 dedos","on",1.1),nb("Marta","nadie","",1.5)),"A dedo",()=>`${varios()?"Cada uno vota en su móvil":"A la de tres, señaláis todos a la vez"}. Quien más dedos se lleva, paga. Si hay empate, pagan todos los empatados.`],
 ["norma","norma",()=>ej("Prohibido decir «no»")+fila(bo(.8,"¿Quieres hielo?"),bo(1.7,"No, graci…","mal"),bo(2.5,"¡Paga!","ch")),"Norma",()=>"Vale para todos durante una ronda entera y se queda escrita abajo. Quien la rompa, paga en el momento."],
 ["marron","marron",()=>fila(bo(.4,"Roba un punto"),bo(.8,"Cambia tu marcador"),bo(1.2,"Pregunta doble"),bo(1.6,"Un punto menos","mal"),bo(2,"Vidas a tope","bien")),"Marrón",()=>"Aquí no se responde: te cae lo que ponga. Unas veces te arregla la noche y otras te la fastidia."],
-["pareja","pareja",()=>ej("¿Quién conduce peor de los dos?")+fila(`<div class="col">${nb("Ana")+bo(1,"¡Luis!")}</div>`,`<div class="col">${nb("Luis")+bo(1,"¡Yo!")}</div>`)+ap(1.9,"Coinciden: +1 cada uno","bo bien"),"Pareja",()=>"Solo salen si juega alguna pareja del grupo. Contestáis los dos a la vez: si coincidís, un punto para cada uno. Si no, los dos perdéis una vida."],
+["pareja","pareja",()=>ej("¿Quién conduce peor de los dos?")+fila(`<div class="col">${nb("Ana")+bo(1,"¡Luis!")}</div>`,`<div class="col">${nb("Luis")+bo(1,"¡Yo!")}</div>`)+ap(1.9,"Coinciden: +1 cada uno","bo bien"),"Pareja",()=>`Solo salen si juega alguna pareja del grupo. Contestáis los dos a la vez: si coincidís, un punto para cada uno. Si no, ${pv("los dos perdéis una vida","nada")}.`],
 ["omg","",()=>`<ol class="niv">${LN.map((l,k)=>ap(.3+k*.6,l,"n"+k,"li")).join("")}</ol>`,"Niveles",()=>"Las cartas suben de nivel solas según se acerca alguien a ganar. Si vais con prisa, pulsad «Más caña» abajo a la derecha."],
-["omg","",()=>`<ul class="mod">${[["Segundos","5 · 8 · 12"],["Puntos para ganar","5 · 7 · 10"],["Vidas","1 · 2 · 3"],["Cartas especiales","pocas · normal · muchas"],["Nivel para empezar",LN[0]+"…"]].map(([a,b],k)=>ap(.2+k*.35,`<b>${a}</b><span>${b}</span>`,"","li")).join("")}</ul>`,"Ajustes de la partida",()=>`Se cambia antes de empezar, en «Cómo jugáis»${MANDO?", desde el móvil que lleva la partida":""}. Con «Guardar cambios» se queda así para las próximas partidas.`],
+["omg","",()=>`<ul class="mod">${[["Segundos","5 · 8 · 12"],["Puntos para ganar","5 · 7 · 10"],["Vidas","sin · 1 · 2 · 3"],["Cartas especiales","las que queráis"],["Nivel para empezar",LN[0]+"…"]].map(([a,b],k)=>ap(.2+k*.35,`<b>${a}</b><span>${b}</span>`,"","li")).join("")}</ul>`,"Ajustes de la partida",()=>`Se cambia antes de empezar, en «Qué cartas salen» y «Cómo jugáis»${MANDO?", desde el móvil que lleva la partida":""}. Con «Guardar cambios» se queda así para las próximas partidas.`],
 ["dedo","",()=>ap(.2,"¿Qué haría <b>@</b> con un millón?","papel")+ap(1.4,"¿Qué haría <b>Marta</b> con un millón?","papel sale"),"Vuestras cartas",()=>`Con «${MANDO?"Añadir una carta":"Esto es una carta"}» metéis las vuestras, también en mitad de la partida. Donde pongáis @ sale el nombre de alguien al azar. Se guardan para otros días.`],
 ["mimica","",()=>`<div class="moviles">${ap(.2,"QR","tel g")+[si,nop,si].map((x,k)=>ap(.9+k*.4,ap(2.2+k*.35,x),"tel")).join("")}</div>`,"Un móvil o todos",()=>"Con uno solo, lo vais pasando. Si cada uno usa el suyo, entráis con el QR sin instalar nada: las preguntas salen tapadas y se vota desde cada móvil."]],
 fichas=(l,t)=>`<h3>${t}</h3>${l.map(([c,d,e,n,x])=>`<details class="mini ficha" name="mas"><summary><i class="${c}"></i>${n}</summary><div class="lam ${c}">${d?candy(d,1):""}${e()}</div><p>${x()}</p></details>`).join("")}`,
-resto=()=>`<div class="bar">${B("atras","‹ Atrás")}<span></span></div><section class="pan masi"><h2>Con eso ya podéis jugar</h2><p>Lo demás se entiende sobre la marcha. Si queréis saber algo, abridlo.</p>${fichas(MAS.slice(0,6),"Cartas especiales")}${fichas(MAS.slice(6),"Ajustes y extras")}</section><div class="end">${B("noayuda","Listo","go")}</div>`,
-ayuda=()=>{if(paso>=PASOS.length)return resto();const[c,d,e,t,x]=PASOS[paso];return `<div class="bar">${B("atras","‹ Atrás")}<span></span>${B("lodemas","Lo demás")}${B("noayuda","Saltar")}</div><div class="pan lam ${c}" data-n="${paso}">${d?candy(d):""}${e()}</div><section class="pan dice" data-n="${paso}"><h2>${t}</h2><p>${x()}</p></section><div class="puntos" aria-label="Paso ${paso+1} de ${PASOS.length}">${PASOS.map((_,k)=>`<i class="${k===paso?"on":""}"></i>`).join("")}</div>${toca("paso","Toca para seguir","ya")}`},
+resto=()=>`<div class="bar">${B("atras","‹ Atrás")}<span></span></div><section class="pan masi"><h2>Con eso ya podéis jugar</h2><p>Lo demás se entiende sobre la marcha. Si queréis saber algo, abridlo.</p>${esp().length?fichas(esp(),"Cartas especiales"):""}${fichas(MAS.slice(6),"Ajustes y extras")}</section><div class="end">${B("noayuda","Listo","go")}</div>`,
+ayuda=()=>{if(paso>=PS().length)return resto();const[c,d,e,t,x]=PS()[paso];return `<div class="bar">${B("atras","‹ Atrás")}<span></span>${B("lodemas","Lo demás")}${B("noayuda","Saltar")}</div><div class="pan lam ${c}" data-n="${paso}">${d?candy(d):""}${e()}</div><section class="pan dice" data-n="${paso}"><h2>${t}</h2><p>${x()}</p></section><div class="puntos" aria-label="Paso ${paso+1} de ${PS().length}">${PS().map((_,k)=>`<i class="${k===paso?"on":""}"></i>`).join("")}</div>${toca("paso","Toca para seguir","ya")}`},
 // Los botones de la explicación. Devuelve true si era uno de ellos
-guia=a=>{if(!/^(ayuda|paso|lodemas|noayuda)$/.test(a))return false;Son.toca(a==="noayuda"?"tic":"papel");paso=a==="ayuda"?0:a==="paso"?paso+1:a==="lodemas"?PASOS.length:-1;render();scrollTo(0,0);return true};
+guia=a=>{if(!/^(ayuda|paso|lodemas|noayuda)$/.test(a))return false;Son.toca(a==="noayuda"?"tic":"papel");paso=a==="ayuda"?0:a==="paso"?paso+1:a==="lodemas"?PS().length:-1;render();scrollTo(0,0);return true};
 
 // ---------- Página de invitados: enseña lo que toca y manda lo que se pulsa ----------
 const sec=location.hash.slice(1),mira=/^[0-9a-f]{16}$/.test(sec),caja={lee(k,d){try{return JSON.parse(localStorage.getItem("om_"+k))??d}catch(e){return d}},pon(k,v){try{localStorage.setItem("om_"+k,JSON.stringify(v))}catch(e){}}};
@@ -535,7 +541,7 @@ function render(){const f=document.activeElement?.id==="name",dentro=S.m?.[yo];
     !dentro?entrar():S.scr==="game"?gameM():S.scr==="fin"?fin():conPortada(`<section class="pan"><h2>${S.on?"Un momento":"Estás dentro"}</h2><p>${S.on?`${esc(S.jefe)} está en el menú. La partida sigue ahora.`:`Empieza cuando le dé ${esc(S.jefe)}.`}</p>${lista()}</section><div class="dos">${B("dlg","Añadir una carta")}${B("ayuda","Cómo se juega")}</div>`));
   if(f)$("name")?.focus({preventScroll:true});volt=false;S.pl.forEach(p=>ant[p.id]={p:p.p,v:p.v});Son.mudo(mudo);document.body.dataset.sala=S.scr}
 app.addEventListener("click",e=>{const b=toque(e);if(!b||b.disabled||e.detail>1&&S.scr!=="setup"&&!/^(swap|snd|mus)$/.test(b.dataset.a))return;const a=b.dataset.a,v=b.dataset.v||"";awake();if(guia(a))return;
-  if(a==="snd"){mudo=S.snd;S.snd=!mudo;caja.pon("mudo",mudo);Son.mudo(mudo);Son.toca("pop");return render()}if(a==="atras")return void window.atras();if(a==="dlg"){$("burrada").value="";dlg.showModal();$("burrada").focus();return}
+  if(a==="snd"){mudo=S.snd;S.snd=!mudo;caja.pon("mudo",mudo);Son.mudo(mudo);Son.toca("pop");return render()}if(a==="atras")return void window.atras();if(a==="dlg"){$("burrada").value="";cualesKd();dlg.showModal();$("burrada").focus();return}
   Son.toca({swap:"pong",done:"clac",norma:"trazo",skip:"papel"}[a]||"tic");
   if(a==="soy"){if(pide)return;pide=v;setTimeout(()=>pide="",4000);return manda("entra",{k:v})}
   if(!puede(a,v,mios()))return;for(const x of a==="voto"||a==="alt"?[b]:app.querySelectorAll(".act button,.toca"))x.disabled=true;if(a==="voto"){S.vt={...S.vt,[v.split(":")[0]]:1};antes="";render()}manda(a,v)});
